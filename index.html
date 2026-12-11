@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 3 · Semester 1 Review — Bé Vui Ôn Tập</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+    .tap-btn { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .tap-btn:active { transform: scale(0.97); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-home" type="button" class="tap-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm hover:bg-indigo-700 shrink-0">
+          <span>🏠</span>
+          <span class="hidden sm:inline">Trang chủ</span>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Grade 3 · Semester 1 Review</h1>
+          <p id="header-subtitle" class="text-xs text-slate-500 truncate">5 môn ôn tập Học kỳ 1</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-sm" title="Số sao bé đã đạt được">
+          <span>⭐</span>
+          <span id="total-stars">0</span>
+        </div>
+        <button id="btn-sound" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold" title="Bật/Tắt âm thanh">
+          🔊
+        </button>
+        <button id="btn-reset" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xs sm:text-sm font-semibold" title="Làm lại từ đầu">
+          🔄 <span class="hidden md:inline">Làm lại</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="storage-status" class="text-center text-xs p-2 text-slate-600"></div><!-- Main Content -->
+  <main id="app-root" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6"></main>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="text-3xl mb-2">🔄</div>
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1">Xóa tiến độ làm bài?</h2>
+      <p class="text-sm text-slate-600 mb-5">Toàn bộ số sao và các câu đã trả lời sẽ được đặt lại về 0 để bé làm lại từ đầu.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">Hủy</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700">Đồng ý xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg"></div>
+
+<script>
+
+// ============================================================================
+// 1. COMPLETE GROUNDED DATA FROM ALL 5 GOOGLE DRIVE PDFs (VERBATIM)
+// ============================================================================
+const SUBJECTS = [
+  {
+    id: 'vocab',
+    icon: '🔤',
+    title: 'Vocabulary Review',
+    viTitle: 'Ôn tập Từ vựng',
+    subtitle: 'Unit 1: Professor Inkspot’s Telescope & Unit 2: Chinese Dragons',
+    color: 'from-violet-500 to-purple-600',
+    badgeBg: 'bg-violet-100 text-violet-800',
+    border: 'border-violet-200',
+    topics: [
+      {
+        id: 'v1',
+        title: '1. Professor Inkspot (1)',
+        unit: 'Unit 1',
+        learnIntro: 'Unit 1 is about Professor Inkspot’s Telescope. Learn these 8 words.',
+        words: [
+          { word: 'professor', pos: 'noun', emoji: '👨‍🏫', def: 'A teacher who works at a university.' },
+          { word: 'shed', pos: 'noun', emoji: '🏚️', def: 'A small building outside your house to store (keep) things.' },
+          { word: 'telescope', pos: 'noun', emoji: '🔭', def: 'Something we use to see things that are very far away.' },
+          { word: 'strange', pos: 'adjective', emoji: '❓', def: 'Different and surprising. Hard to understand.' },
+          { word: 'button', pos: 'noun', emoji: '🔘', def: 'A round part on a machine. When you press it, the machine does something.' },
+          { word: 'machine', pos: 'noun', emoji: '⚙️', def: 'A thing with moving parts used to help people do a task.' },
+          { word: 'large', pos: 'adjective', emoji: '🐘', def: 'A word we use to describe something big.' },
+          { word: 'space', pos: 'noun', emoji: '🌌', def: 'Everywhere outside Earth, where there are planets, moons and stars.' }
+        ],
+        questions: [
+          { id: 'v1_1', num: 1, type: 'mcq', prompt: 'Which word matches the picture?', visual: '🔭', options: [{ k: 'a', t: 'button' }, { k: 'b', t: 'telescope' }, { k: 'c', t: 'shed' }], answer: 'b' },
+          { id: 'v1_2', num: 2, type: 'mcq', prompt: 'Choose the right word.\nDad keeps his bike and tools in the ______ in the garden.', options: [{ k: 'a', t: 'shed' }, { k: 'b', t: 'machine' }, { k: 'c', t: 'space' }], answer: 'a' },
+          { id: 'v1_3', num: 3, type: 'mcq', prompt: 'What does <b>professor</b> mean?', options: [{ k: 'a', t: 'A teacher who works at a university' }, { k: 'b', t: 'A round part on a machine' }, { k: 'c', t: 'A small building outside your house' }], answer: 'a' },
+          { id: 'v1_4', num: 4, type: 'mcq', prompt: 'Choose the right word.\nPress the red ______ to start the machine.', options: [{ k: 'a', t: 'shed' }, { k: 'b', t: 'space' }, { k: 'c', t: 'button' }], answer: 'c' },
+          { id: 'v1_5', num: 5, type: 'mcq', prompt: 'Choose the right word.\nAn elephant is a very ______ animal.', options: [{ k: 'a', t: 'button' }, { k: 'b', t: 'large' }, { k: 'c', t: 'space' }], answer: 'b' },
+          { id: 'v1_6', num: 6, type: 'mcq', prompt: 'Choose the right word.\nPlanets, moons and stars are in ______.', options: [{ k: 'a', t: 'a shed' }, { k: 'b', t: 'a button' }, { k: 'c', t: 'space' }], answer: 'c' },
+          { id: 'v1_7', num: 7, type: 'mcq', prompt: 'Choose the right word.\nI heard a ______ noise. I didn’t know what it was!', options: [{ k: 'a', t: 'strange' }, { k: 'b', t: 'machine' }, { k: 'c', t: 'large' }], answer: 'a' },
+          { id: 'v1_8', num: 8, type: 'match', prompt: 'Match each word to its meaning.', pairs: [
+            { left: 'machine', right: 'A thing with moving parts that helps us do a task' },
+            { left: 'telescope', right: 'We use it to see things far away' },
+            { left: 'shed', right: 'A small building to keep things in' },
+            { left: 'large', right: 'Big' }
+          ]}
+        ]
+      },
+      {
+        id: 'v2',
+        title: '2. Professor Inkspot (2)',
+        unit: 'Unit 1',
+        learnIntro: 'More words from Unit 1. Look at break and broke: broke is the past tense of break.',
+        words: [
+          { word: 'pull', pos: 'verb', emoji: '🛒', def: 'To move a thing closer to you.' },
+          { word: 'push', pos: 'verb', emoji: '🖐️', def: 'To move a thing away from you.' },
+          { word: 'handle', pos: 'noun', emoji: '🎛️', def: 'A part of a machine. When you pull it, the machine does something.' },
+          { word: 'astronaut', pos: 'noun', emoji: '🧑‍🚀', def: 'A person who goes into space.' },
+          { word: 'rocket', pos: 'noun', emoji: '🚀', def: 'To get to space, we use a rocket.' },
+          { word: 'break', pos: 'verb', emoji: '🔨', def: 'To separate into two or more parts.' },
+          { word: 'broke', pos: 'verb', emoji: '💥', def: 'The past tense of break. (Yesterday I broke my pencil.)' },
+          { word: 'surprised', pos: 'adjective', emoji: '😲', def: 'How you feel when something happens that you don’t expect.' }
+        ],
+        questions: [
+          { id: 'v2_1', num: 1, type: 'mcq', prompt: 'Which word matches the picture?', visual: '🧑‍🚀', options: [{ k: 'a', t: 'professor' }, { k: 'b', t: 'handle' }, { k: 'c', t: 'astronaut' }], answer: 'c' },
+          { id: 'v2_2', num: 2, type: 'mcq', prompt: 'Which word matches the picture?', visual: '🚀', options: [{ k: 'a', t: 'shed' }, { k: 'b', t: 'rocket' }, { k: 'c', t: 'button' }], answer: 'b' },
+          { id: 'v2_3', num: 3, type: 'mcq', prompt: 'Which word means to move a thing closer to you?', options: [{ k: 'a', t: 'pull' }, { k: 'b', t: 'break' }, { k: 'c', t: 'push' }], answer: 'a' },
+          { id: 'v2_4', num: 4, type: 'mcq', prompt: 'Choose the right word.\nPlease ______ the door to close it. Move it away from you.', options: [{ k: 'a', t: 'push' }, { k: 'b', t: 'break' }, { k: 'c', t: 'pull' }], answer: 'a' },
+          { id: 'v2_5', num: 5, type: 'mcq', prompt: 'Choose the right word.\nPull the ______ and the machine will start.', options: [{ k: 'a', t: 'astronaut' }, { k: 'b', t: 'rocket' }, { k: 'c', t: 'handle' }], answer: 'c' },
+          { id: 'v2_6', num: 6, type: 'mcq', prompt: 'Choose the right word.\nYesterday, Billy ______ his toy car.', options: [{ k: 'a', t: 'break' }, { k: 'b', t: 'breaks' }, { k: 'c', t: 'broke' }], answer: 'c' },
+          { id: 'v2_7', num: 7, type: 'mcq', prompt: 'Choose the right word.\nI was ______ when I saw a dragon in my garden!', options: [{ k: 'a', t: 'surprised' }, { k: 'b', t: 'large' }, { k: 'c', t: 'strange' }], answer: 'a' },
+          { id: 'v2_8', num: 8, type: 'match', prompt: 'Match each word to its meaning.', pairs: [
+            { left: 'push', right: 'Move a thing away from you' },
+            { left: 'pull', right: 'Move a thing closer to you' },
+            { left: 'break', right: 'Separate into two or more parts' },
+            { left: 'astronaut', right: 'A person who goes into space' }
+          ]}
+        ]
+      },
+      {
+        id: 'v3',
+        title: '3. Chinese Dragons: body parts',
+        unit: 'Unit 2',
+        learnIntro: 'Unit 2 is about Chinese Dragons. These words are parts of an animal’s body.',
+        tip: 'Breathe fire is not a body part. It is an action (a verb): dragons can breathe fire!',
+        words: [
+          { word: 'claws', pos: 'noun', emoji: '🐾', def: 'Sharp nails on the paws of some animals.' },
+          { word: 'eyebrows', pos: 'noun', emoji: '🤨', def: 'The row of hair on your face, above your eyes.' },
+          { word: 'eyelashes', pos: 'noun', emoji: '👁️', def: 'The hair that grows on your eyelids.' },
+          { word: 'tail', pos: 'noun', emoji: '🐒', def: 'A long part of an animal’s body that sticks out from its back.' },
+          { word: 'neck', pos: 'noun', emoji: '🦒', def: 'This joins an animal’s head to its body.' },
+          { word: 'horns', pos: 'noun', emoji: '🐂', def: 'Hard, pointy things on the head of some animals.' },
+          { word: 'wings', pos: 'noun', emoji: '🦋', def: 'Birds, bats and dragons use these to fly.' },
+          { word: 'fur', pos: 'noun', emoji: '🐻', def: 'An animal’s hair.' },
+          { word: 'breathe fire', pos: 'verb', emoji: '🔥', def: 'To blow fire out of the mouth. The dragon can breathe fire.' }
+        ],
+        questions: [
+          { id: 'v3_1', num: 1, type: 'mcq', prompt: 'Look at the picture.\nA butterfly has beautiful ______.', visual: '🦋', options: [{ k: 'a', t: 'wings' }, { k: 'b', t: 'claws' }, { k: 'c', t: 'horns' }], answer: 'a' },
+          { id: 'v3_2', num: 2, type: 'mcq', prompt: 'Look at the picture.\nA giraffe has a very long ______.', visual: '🦒', options: [{ k: 'a', t: 'eyebrows' }, { k: 'b', t: 'neck' }, { k: 'c', t: 'wings' }], answer: 'b' },
+          { id: 'v3_3', num: 3, type: 'mcq', prompt: 'Look at the picture.\nThe bull has two ______ on its head.', visual: '🐂', options: [{ k: 'a', t: 'wings' }, { k: 'b', t: 'horns' }, { k: 'c', t: 'eyebrows' }], answer: 'b' },
+          { id: 'v3_4', num: 4, type: 'mcq', prompt: 'Choose the right word.\nThe cat has sharp ______ on its paws.', options: [{ k: 'a', t: 'horns' }, { k: 'b', t: 'eyelashes' }, { k: 'c', t: 'claws' }], answer: 'c' },
+          { id: 'v3_5', num: 5, type: 'mcq', prompt: 'Choose the right word.\nThe monkey has a long ______.', options: [{ k: 'a', t: 'horns' }, { k: 'b', t: 'tail' }, { k: 'c', t: 'eyebrows' }], answer: 'b' },
+          { id: 'v3_6', num: 6, type: 'mcq', prompt: 'Choose the right word.\nA bear has thick brown ______ to keep it warm.', options: [{ k: 'a', t: 'wings' }, { k: 'b', t: 'claws' }, { k: 'c', t: 'fur' }], answer: 'c' },
+          { id: 'v3_7', num: 7, type: 'mcq', prompt: 'Where are your eyebrows?', options: [{ k: 'a', t: 'On your eyelids' }, { k: 'b', t: 'On your paws' }, { k: 'c', t: 'Above your eyes' }], answer: 'c' },
+          { id: 'v3_8', num: 8, type: 'mcq', prompt: 'Choose the right word.\nThe fierce dragon can ______ fire!', options: [{ k: 'a', t: 'breathe' }, { k: 'b', t: 'tail' }, { k: 'c', t: 'claws' }], answer: 'a' },
+          { id: 'v3_9', num: 9, type: 'match', prompt: 'Match each word to its meaning.', pairs: [
+            { left: 'eyelashes', right: 'Hair that grows on your eyelids' },
+            { left: 'neck', right: 'Joins the head to the body' },
+            { left: 'wings', right: 'Used to fly' },
+            { left: 'claws', right: 'Sharp nails on paws' }
+          ]}
+        ]
+      },
+      {
+        id: 'v4',
+        title: '4. Describing words',
+        unit: 'Units 1 & 2',
+        learnIntro: 'Adjectives describe a noun. We can use them to describe dragons and other things. (Tính từ dùng để miêu tả danh từ.)',
+        tip: 'Remember from Unit 1: large (big), strange (different and surprising) and surprised (how you feel).',
+        words: [
+          { word: 'fierce', pos: 'adjective', emoji: '😠', def: 'Can be dangerous and wants to fight.' },
+          { word: 'giant / huge', pos: 'adjectives', emoji: '🦖', def: 'Very, very big.' },
+          { word: 'friendly', pos: 'adjective', emoji: '🤗', def: 'Kind and safe to be around.' },
+          { word: 'beautiful', pos: 'adjective', emoji: '🌸', def: 'Looks very nice.' },
+          { word: 'scary', pos: 'adjective', emoji: '👻', def: 'Makes people feel scared.' },
+          { word: 'wise', pos: 'adjective', emoji: '🦉', def: 'Knows how to do the right thing.' }
+        ],
+        questions: [
+          { id: 'v4_1', num: 1, type: 'mcq', prompt: 'Which word means very, very big?', options: [{ k: 'a', t: 'friendly' }, { k: 'b', t: 'huge' }, { k: 'c', t: 'wise' }], answer: 'b' },
+          { id: 'v4_2', num: 2, type: 'mcq', prompt: 'Which word means kind and safe to be around?', options: [{ k: 'a', t: 'scary' }, { k: 'b', t: 'friendly' }, { k: 'c', t: 'fierce' }], answer: 'b' },
+          { id: 'v4_3', num: 3, type: 'mcq', prompt: 'Choose the right word.\nGrandpa knows a lot. He always knows the right thing to do. He is very ______.', options: [{ k: 'a', t: 'scary' }, { k: 'b', t: 'huge' }, { k: 'c', t: 'wise' }], answer: 'c' },
+          { id: 'v4_4', num: 4, type: 'mcq', prompt: 'Choose the right word.\nThe ______ dragon wanted to fight everyone!', options: [{ k: 'a', t: 'friendly' }, { k: 'b', t: 'fierce' }, { k: 'c', t: 'wise' }], answer: 'b' },
+          { id: 'v4_5', num: 5, type: 'mcq', prompt: 'Choose the right word.\nThe ______ garden has lots of flowers.', options: [{ k: 'a', t: 'scary' }, { k: 'b', t: 'beautiful' }, { k: 'c', t: 'fierce' }], answer: 'b' },
+          { id: 'v4_6', num: 6, type: 'mcq', prompt: 'Choose the right word.\nThe ghost story was very ______. I was scared!', options: [{ k: 'a', t: 'wise' }, { k: 'b', t: 'scary' }, { k: 'c', t: 'beautiful' }], answer: 'b' },
+          { id: 'v4_7', num: 7, type: 'mcq', prompt: 'Which word is the opposite of <b>fierce</b>?', options: [{ k: 'a', t: 'scary' }, { k: 'b', t: 'huge' }, { k: 'c', t: 'friendly' }], answer: 'c' },
+          { id: 'v4_8', num: 8, type: 'classify', prompt: 'Is it a nice word or a not nice word? Put each word in the right column.',
+            wordBank: ['beautiful', 'wise', 'fierce', 'friendly', 'scary'],
+            columns: [
+              { id: 'nice', label: '😊 Nice', answer: ['beautiful', 'wise', 'friendly'] },
+              { id: 'not_nice', label: '😟 Not nice', answer: ['fierce', 'scary'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'v5',
+        title: '5. Past tense words',
+        unit: 'Units 1 & 2',
+        learnIntro: 'bought, broke, was and were talk about the past (things that already happened). (bought, broke, was, were dùng cho việc đã xảy ra trong quá khứ.)',
+        words: [
+          { word: 'bought', pos: 'verb', emoji: '🛍️', def: 'The past tense of buy. (I bought a new book yesterday.)' },
+          { word: 'broke', pos: 'verb', emoji: '💥', def: 'The past tense of break. (The machine broke.)' },
+          { word: 'was', pos: 'verb', emoji: '⏪', def: 'The past tense of am and is. I / he / she / it was. (She was in her shed.)' },
+          { word: 'were', pos: 'verb', emoji: '⏪', def: 'The past tense of are. You / we / they were. (They were happy.)' }
+        ],
+        questions: [
+          { id: 'v5_1', num: 1, type: 'mcq', prompt: 'What is the past tense of <b>buy</b>?', options: [{ k: 'a', t: 'buyed' }, { k: 'b', t: 'bought' }, { k: 'c', t: 'buys' }], answer: 'b' },
+          { id: 'v5_2', num: 2, type: 'mcq', prompt: 'What is the past tense of <b>break</b>?', options: [{ k: 'a', t: 'breaked' }, { k: 'b', t: 'breaks' }, { k: 'c', t: 'broke' }], answer: 'c' },
+          { id: 'v5_3', num: 3, type: 'mcq', prompt: 'Choose the right word.\nYesterday, Mum ______ me a red kite.', options: [{ k: 'a', t: 'buy' }, { k: 'b', t: 'bought' }, { k: 'c', t: 'buys' }], answer: 'b' },
+          { id: 'v5_4', num: 4, type: 'mcq', prompt: 'Choose the right word.\nThe dragon ______ very hungry.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'a' },
+          { id: 'v5_5', num: 5, type: 'mcq', prompt: 'Choose the right word.\nThe children ______ at the park.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'b' },
+          { id: 'v5_6', num: 6, type: 'mcq', prompt: 'Choose the right word.\nI ______ surprised to see the rocket.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'a' },
+          { id: 'v5_7', num: 7, type: 'match', prompt: 'Match the word to its past tense.', pairs: [
+            { left: 'buy', right: 'bought' },
+            { left: 'break', right: 'broke' },
+            { left: 'is', right: 'was' },
+            { left: 'are', right: 'were' }
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'grammar',
+    icon: '🧩',
+    title: 'Grammar Review',
+    viTitle: 'Ôn tập Ngữ pháp',
+    subtitle: 'Word classes, Past tense, and / but, Punctuation',
+    color: 'from-blue-500 to-indigo-600',
+    badgeBg: 'bg-blue-100 text-blue-800',
+    border: 'border-blue-200',
+    topics: [
+      {
+        id: 'g1',
+        title: '1. Word classes',
+        subtitle: 'Nouns, verbs and adjectives',
+        learnTables: [
+          {
+            headers: ['Word class', 'What is it?', 'Examples'],
+            rows: [
+              ['Noun (danh từ)', 'A person, place, animal or thing.', 'girl, house, cat, pizza, teacher, tree'],
+              ['Verb (động từ)', 'Something we do, an action.', 'eat, sleep, climb, run, drink, see'],
+              ['Adjective (tính từ)', 'A word that describes a noun.', 'strong, small, yellow, big, beautiful, slow']
+            ]
+          }
+        ],
+        tip: 'Ask yourself: Is it a person, place, animal or thing? (noun) Can you do it? (verb) Does it describe a noun? (adjective)',
+        questions: [
+          { id: 'g1_1', num: 1, type: 'classify', prompt: 'Put the words in the right box.',
+            wordBank: ['eat', 'shout', 'strong', 'short', 'sleep', 'happy', 'sing', 'pencil', 'fast', 'tree', 'doctor', 'dog', 'school', 'weak', 'see'],
+            columns: [
+              { id: 'nouns', label: 'Nouns', answer: ['pencil', 'dog', 'tree', 'doctor', 'school'] },
+              { id: 'verbs', label: 'Verbs', answer: ['sleep', 'see', 'shout', 'eat', 'sing'] },
+              { id: 'adjs', label: 'Adjectives', answer: ['short', 'weak', 'strong', 'happy', 'fast'] }
+            ]
+          },
+          { id: 'g1_2', num: 2, type: 'mcq', prompt: 'What word class is the underlined word?\nThe dragon has <u class="decoration-2 decoration-indigo-600 underline-offset-4 font-bold">wings</u>.', options: [{ k: 'a', t: 'noun' }, { k: 'b', t: 'verb' }, { k: 'c', t: 'adjective' }], answer: 'a' },
+          { id: 'g1_3', num: 3, type: 'mcq', prompt: 'What word class is the underlined word?\nThe dragon can <u class="decoration-2 decoration-indigo-600 underline-offset-4 font-bold">fly</u>.', options: [{ k: 'a', t: 'noun' }, { k: 'b', t: 'verb' }, { k: 'c', t: 'adjective' }], answer: 'b' },
+          { id: 'g1_4', num: 4, type: 'mcq', prompt: 'What word class is the underlined word?\nIt is a <u class="decoration-2 decoration-indigo-600 underline-offset-4 font-bold">big</u> dragon.', options: [{ k: 'a', t: 'noun' }, { k: 'b', t: 'verb' }, { k: 'c', t: 'adjective' }], answer: 'c' },
+          { id: 'g1_5', num: 5, type: 'mcq', prompt: 'What word class is the underlined word?\n<u class="decoration-2 decoration-indigo-600 underline-offset-4 font-bold">Professor Inkspot</u> looked through his telescope.', options: [{ k: 'a', t: 'noun' }, { k: 'b', t: 'verb' }, { k: 'c', t: 'adjective' }], answer: 'a' },
+          { id: 'g1_6', num: 6, type: 'mcq', prompt: 'Which word is an <b>adjective</b>?', options: [{ k: 'a', t: 'rocket' }, { k: 'b', t: 'huge' }, { k: 'c', t: 'push' }], answer: 'b' },
+          { id: 'g1_7', num: 7, type: 'mcq', prompt: 'Which word is a <b>verb</b>?', options: [{ k: 'a', t: 'garden' }, { k: 'b', t: 'climb' }, { k: 'c', t: 'beautiful' }], answer: 'b' }
+        ]
+      },
+      {
+        id: 'g2',
+        title: '2. The past tense',
+        subtitle: '-ed, irregular verbs, was / were',
+        learnIntro: 'We use the past tense when something already happened. (Thì quá khứ dùng cho việc đã xảy ra.)',
+        learnBlocks: [
+          {
+            title: 'Regular verbs (ends with -ed)',
+            text: 'jump → jumped · look → looked · push → pushed · press → pressed · pull → pulled · belong → belonged · turn → turned · return → returned'
+          },
+          {
+            title: '"To be" in the past',
+            text: 'I / he / she / it → was (She was in her shed.)\nYou / we / they → were ("You were helpful," said the professor.)'
+          }
+        ],
+        learnTables: [
+          {
+            headers: ['present', 'past', 'present', 'past'],
+            rows: [
+              ['run', 'ran', 'throw', 'threw'],
+              ['eat', 'ate', 'wake up', 'woke up'],
+              ['see', 'saw', 'hear', 'heard'],
+              ['write', 'wrote', 'stand', 'stood'],
+              ['fly', 'flew', 'swim', 'swam'],
+              ['meet', 'met', 'find', 'found'],
+              ['say', 'said', 'think', 'thought'],
+              ['go', 'went', 'know', 'knew']
+            ]
+          }
+        ],
+        questions: [
+          { id: 'g2_1', num: 1, type: 'mcq', prompt: 'Choose the past tense of <b>push</b>.\nBilly ______ a yellow button on his machine.', options: [{ k: 'a', t: 'pushes' }, { k: 'b', t: 'pushed' }, { k: 'c', t: 'push' }], answer: 'b' },
+          { id: 'g2_2', num: 2, type: 'mcq', prompt: 'Choose the past tense of <b>fly</b>.\nThe dragon ______ in the sky.', options: [{ k: 'a', t: 'flys' }, { k: 'b', t: 'flew' }, { k: 'c', t: 'flied' }], answer: 'b' },
+          { id: 'g2_3', num: 3, type: 'input', prompt: 'Write the past tense of <b>run</b>.\nMy friends ______ outside the classroom.', answers: ['ran'], displayAnswer: 'ran' },
+          { id: 'g2_4', num: 4, type: 'mcq', prompt: 'Choose the past tense of <b>be</b>.\nIt ______ a strange car.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'a' },
+          { id: 'g2_5', num: 5, type: 'input', prompt: 'Write the past tense of <b>jump</b>.\nThe horse ______ over the fence.', answers: ['jumped'], displayAnswer: 'jumped' },
+          { id: 'g2_6', num: 6, type: 'input', prompt: 'Write the past tense of <b>write</b>.\nI ______ a letter.', answers: ['wrote'], displayAnswer: 'wrote' },
+          { id: 'g2_7', num: 7, type: 'mcq', prompt: 'Choose the past tense of <b>be</b>.\n"You ______ helpful," said the professor.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'b' },
+          { id: 'g2_8', num: 8, type: 'mcq', prompt: 'Choose the past tense of <b>be</b>.\nThey ______ late for school.', options: [{ k: 'a', t: 'was' }, { k: 'b', t: 'were' }], answer: 'b' },
+          { id: 'g2_9', num: 9, type: 'classify', prompt: 'Regular or irregular? Put each word in the right column.',
+            wordBank: ['saw', 'looked', 'returned', 'turned', 'went', 'ate'],
+            columns: [
+              { id: 'reg', label: 'Regular (-ed)', answer: ['looked', 'turned', 'returned'] },
+              { id: 'irreg', label: 'Irregular', answer: ['saw', 'went', 'ate'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'g3',
+        title: '3. and / but',
+        subtitle: 'Conjunctions',
+        learnIntro: '<b>and</b> joins similar ideas together. <b>but</b> joins different ideas together. (and nối hai ý giống nhau; but nối hai ý khác nhau.)\n\nI like football <b>and</b> basketball. (like + like)\nI like badminton <b>but</b> I don’t like tennis. (like + don’t like)',
+        learnTables: [
+          {
+            headers: ['use and ✅✅ / ❌❌', 'use but ✅❌'],
+            rows: [
+              ['like + like', 'like + hate'],
+              ['hate + hate', 'like + don’t like'],
+              ['have + have', 'have + don’t have'],
+              ['don’t like + don’t like', '']
+            ]
+          }
+        ],
+        questions: [
+          { id: 'g3_1', num: 1, type: 'mcq', prompt: 'I like cats ______ I like dogs.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'a' },
+          { id: 'g3_2', num: 2, type: 'mcq', prompt: 'I don’t like broccoli ______ I don’t like carrots.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'a' },
+          { id: 'g3_3', num: 3, type: 'mcq', prompt: 'I like football ______ I hate tennis.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'b' },
+          { id: 'g3_4', num: 4, type: 'mcq', prompt: 'I hate blue ______ I hate pink.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'a' },
+          { id: 'g3_5', num: 5, type: 'mcq', prompt: 'People like me ______ they don’t like my dog.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'b' },
+          { id: 'g3_6', num: 6, type: 'mcq', prompt: 'I have an eraser ______ I don’t have a ruler.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'b' },
+          { id: 'g3_7', num: 7, type: 'mcq', prompt: 'The dragon has got big eyes ______ a long tail.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'a' },
+          { id: 'g3_8', num: 8, type: 'mcq', prompt: 'The dragon can fly ______ it can’t swim.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'b' }
+        ]
+      },
+      {
+        id: 'g4',
+        title: '4. Punctuation',
+        subtitle: 'Capitals . ? , ! " "',
+        learnTables: [
+          {
+            headers: ['Punctuation', 'Example'],
+            rows: [
+              ['Capital letters and full stop .', 'My name is Khoi.'],
+              ['Question mark ?', 'What time is it?'],
+              ['Comma ,', '"I like playing football," said the girl.'],
+              ['Exclamation mark !', 'Happy birthday!'],
+              ['Speech marks " "', '"I can swim," said the boy.']
+            ]
+          }
+        ],
+        tip: 'Start a sentence and a name with a capital letter. Put the words people say inside speech marks. Put the , ? or ! inside the speech marks too.',
+        questions: [
+          { id: 'g4_1', num: 1, type: 'match', prompt: 'Match the punctuation to its name.', pairs: [
+            { left: '?', right: 'question mark' },
+            { left: '!', right: 'exclamation mark' },
+            { left: ',', right: 'comma' },
+            { left: '" "', right: 'speech marks' }
+          ]},
+          { id: 'g4_2', num: 2, type: 'mcq', prompt: 'Which sentence is correct?', options: [{ k: 'a', t: 'my name is khoi.' }, { k: 'b', t: 'My name is khoi' }, { k: 'c', t: 'My name is Khoi.' }], answer: 'c' },
+          { id: 'g4_3', num: 3, type: 'mcq', prompt: 'What goes at the end?\nWhere do you live ______', options: [{ k: 'a', t: '?' }, { k: 'b', t: '!' }, { k: 'c', t: '.' }], answer: 'a' },
+          { id: 'g4_4', num: 4, type: 'mcq', prompt: 'Which sentence is correct?\n<i>i love Halloween said Mike</i>', options: [{ k: 'a', t: 'I love Halloween, said Mike.' }, { k: 'b', t: '"I love Halloween," said Mike.' }, { k: 'c', t: '"i love Halloween" said Mike' }], answer: 'b' },
+          { id: 'g4_5', num: 5, type: 'mcq', prompt: 'Which sentence is correct?\n<i>are you there asked billy</i>', options: [{ k: 'a', t: '"Are you there?" asked Billy.' }, { k: 'b', t: 'Are you there? asked Billy.' }, { k: 'c', t: '"Are you there," asked billy.' }], answer: 'a' },
+          { id: 'g4_6', num: 6, type: 'mcq', prompt: 'Which sentence is correct?\n<i>go away shouted Professor Inkspot</i>', options: [{ k: 'a', t: '"Go away!" shouted Professor Inkspot.' }, { k: 'b', t: 'Go away! shouted Professor Inkspot.' }, { k: 'c', t: '"Go away." shouted Professor Inkspot' }], answer: 'a' },
+          { id: 'g4_7', num: 7, type: 'input', exactCase: true, prompt: 'Write the sentence with correct punctuation.\n<i>it’s time to play shouted Dan</i>', answers: ['"It\'s time to play!" shouted Dan.', '"It’s time to play!" shouted Dan.'], displayAnswer: '"It\'s time to play!" shouted Dan.' },
+          { id: 'g4_8', num: 8, type: 'input', exactCase: true, prompt: 'Write the sentence with correct punctuation.\n<i>look at my book said Ben</i>', answers: ['"Look at my book," said Ben.'], displayAnswer: '"Look at my book," said Ben.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'reading',
+    icon: '📖',
+    title: 'Reading Comprehension',
+    viTitle: 'Ôn tập Đọc hiểu',
+    subtitle: 'Question words & Space Travel (3 texts)',
+    color: 'from-emerald-500 to-teal-600',
+    badgeBg: 'bg-emerald-100 text-emerald-800',
+    border: 'border-emerald-200',
+    topics: [
+      {
+        id: 'r1',
+        title: '1. Question words',
+        subtitle: 'Who, what, where…',
+        learnIntro: 'Question words tell you what kind of answer to look for. (Từ để hỏi cho con biết cần tìm loại câu trả lời nào.)',
+        learnTables: [
+          {
+            headers: ['Question word', 'It asks about…', 'Example'],
+            rows: [
+              ['Who', 'a person', 'Who is your teacher? My teacher is Mr Jack.'],
+              ['What', 'a thing', 'What do you like to eat? I like to eat pizza.'],
+              ['Where', 'a place', 'Where do you live? I live in Ho Chi Minh City.'],
+              ['When', 'a time', 'When is your birthday? My birthday is on 27th November.'],
+              ['Why', 'a reason (because…)', 'Why do you like the puppy? Because it is cute.'],
+              ['How', 'the way you do something', 'How do you cook rice? I put rice in the rice cooker.'],
+              ['How many', 'a number', 'How many apples do you have? I have six apples.'],
+              ['How fast', 'speed', 'How fast can a cheetah run? It can run at more than 100 kilometres per hour.']
+            ]
+          }
+        ],
+        tip: 'When you answer: 1 Read the story. 2 Read the question carefully. 3 Look for the key words. 4 Answer the question.',
+        questions: [
+          { id: 'r1_1', num: 1, type: 'match', prompt: 'Match the question word to what it asks about.', pairs: [
+            { left: 'Who', right: 'a person' },
+            { left: 'Where', right: 'a place' },
+            { left: 'When', right: 'a time' },
+            { left: 'Why', right: 'a reason' }
+          ]},
+          { id: 'r1_2', num: 2, type: 'match', prompt: 'Match the question word to what it asks about.', pairs: [
+            { left: 'What', right: 'a thing' },
+            { left: 'How many', right: 'a number' },
+            { left: 'How fast', right: 'speed' },
+            { left: 'How', right: 'the way you do something' }
+          ]},
+          { id: 'r1_3', num: 3, type: 'mcq', prompt: '______ is your best friend? – My best friend is Lan.', options: [{ k: 'a', t: 'Where' }, { k: 'b', t: 'Who' }, { k: 'c', t: 'When' }], answer: 'b' },
+          { id: 'r1_4', num: 4, type: 'mcq', prompt: '______ do you go to school? – I go to school in District 7.', options: [{ k: 'a', t: 'Why' }, { k: 'b', t: 'Where' }, { k: 'c', t: 'Who' }], answer: 'b' },
+          { id: 'r1_5', num: 5, type: 'mcq', prompt: '______ do you get up? – I get up at 6 o’clock.', options: [{ k: 'a', t: 'What' }, { k: 'b', t: 'When' }, { k: 'c', t: 'Who' }], answer: 'b' },
+          { id: 'r1_6', num: 6, type: 'mcq', prompt: '______ legs does a spider have? – It has eight legs.', options: [{ k: 'a', t: 'Why' }, { k: 'b', t: 'How many' }, { k: 'c', t: 'How fast' }], answer: 'b' },
+          { id: 'r1_7', num: 7, type: 'mcq', prompt: '______ are you happy? – Because it is my birthday!', options: [{ k: 'a', t: 'How' }, { k: 'b', t: 'Why' }, { k: 'c', t: 'Where' }], answer: 'b' },
+          { id: 'r1_8', num: 8, type: 'mcq', prompt: '______ is in your bag? – A book and a pencil case.', options: [{ k: 'a', t: 'What' }, { k: 'b', t: 'When' }, { k: 'c', t: 'Who' }], answer: 'a' }
+        ]
+      },
+      {
+        id: 'r2',
+        title: '2. Text 1: The first space travellers',
+        subtitle: 'Read and answer',
+        readingTitle: 'Space Travel – Who were the first space travellers?',
+        readingParagraphs: [
+          'The first travellers in space were animals. In 1947 some fruit flies flew in a spaceship for three minutes. They returned to earth safely.',
+          'Two years later, a monkey called Albert II flew 130 kilometres above the earth.',
+          'The first animal to travel around the earth was a little dog called Laika in 1957. Her spaceship was just four metres high.'
+        ],
+        questions: [
+          { id: 'r2_1', num: 1, type: 'mcq', prompt: 'What is the writing about?', options: [{ k: 'a', t: 'giraffes' }, { k: 'b', t: 'the ocean' }, { k: 'c', t: 'the jungle' }, { k: 'd', t: 'space' }], answer: 'd' },
+          { id: 'r2_2', num: 2, type: 'mcq', prompt: 'Who were the first travellers in space?', options: [{ k: 'a', t: 'children' }, { k: 'b', t: 'astronauts' }, { k: 'c', t: 'animals' }], answer: 'c' },
+          { id: 'r2_3', num: 3, type: 'input', prompt: 'What happened in 1947? Write a sentence.', answers: ['some fruit flies flew in a spaceship in 1947', 'in 1947 some fruit flies flew in a spaceship for three minutes', 'some fruit flies flew in a spaceship for three minutes'], displayAnswer: 'Some fruit flies flew in a spaceship in 1947' },
+          { id: 'r2_4', num: 4, type: 'mcq', prompt: 'True or false? The fruit flies returned to earth safely.', options: [{ k: 'a', t: 'True' }, { k: 'b', t: 'False' }], answer: 'a' },
+          { id: 'r2_5', num: 5, type: 'mcq', prompt: 'How long were the fruit flies in space?', options: [{ k: 'a', t: 'two years' }, { k: 'b', t: 'three hours' }, { k: 'c', t: 'three minutes' }], answer: 'c' },
+          { id: 'r2_6', num: 6, type: 'mcq', prompt: 'What kind of animal was Albert II?', options: [{ k: 'a', t: 'a monkey' }, { k: 'b', t: 'a fruit fly' }, { k: 'c', t: 'a dog' }], answer: 'a' },
+          { id: 'r2_7', num: 7, type: 'input', prompt: 'Where did the dog called Laika travel? Write a sentence.', answers: ['it travelled around the earth', 'she travelled around the earth', 'around the earth', 'laika travelled around the earth'], displayAnswer: 'It travelled around the earth' },
+          { id: 'r2_8', num: 8, type: 'input', prompt: 'Copy the adjective from the text that describes the dog.', answers: ['little'], displayAnswer: 'little' },
+          { id: 'r2_9', num: 9, type: 'mcq', prompt: 'How high was Laika’s spaceship?', options: [{ k: 'a', t: '111 metres' }, { k: 'b', t: '130 kilometres' }, { k: 'c', t: 'four metres' }], answer: 'c' },
+          { id: 'r2_10', num: 10, type: 'order', prompt: 'Put these 4 sentences from the text in the correct order (1 to 4).',
+            items: [
+              'The first travellers in space were animals.',
+              'Two years later, a monkey called Albert II flew 130 kilometres above the earth.',
+              'The first animal to travel around the earth was a little dog called Laika in 1957.',
+              'In 1947 some fruit flies flew in a spaceship for three minutes.'
+            ],
+            correctOrder: [
+              'The first travellers in space were animals.',
+              'In 1947 some fruit flies flew in a spaceship for three minutes.',
+              'Two years later, a monkey called Albert II flew 130 kilometres above the earth.',
+              'The first animal to travel around the earth was a little dog called Laika in 1957.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'r3',
+        title: '3. Text 2: The first man on the moon',
+        subtitle: 'Read and answer',
+        readingTitle: 'Who was the first man on the moon?',
+        readingParagraphs: [
+          'A few years later, men travelled to the moon. That’s 400,000 kilometres there and then 400,000 back again! The rocket they used was huge – 111 metres high.',
+          'The first man to walk on the moon was an astronaut called Neil Armstrong in 1969. He said it was “one small step for a man, one giant leap for mankind”. He spent two and a half hours on the moon.'
+        ],
+        questions: [
+          { id: 'r3_1', num: 1, type: 'mcq', prompt: 'How far away is the moon?', options: [{ k: 'a', t: '111 metres' }, { k: 'b', t: '28,000 kilometres' }, { k: 'c', t: '400,000 kilometres' }], answer: 'c' },
+          { id: 'r3_2', num: 2, type: 'input', prompt: 'Who was the first man to walk on the moon?', answers: ['neil armstrong'], displayAnswer: 'Neil Armstrong' },
+          { id: 'r3_3', num: 3, type: 'mcq', prompt: 'When did he walk on the moon?', options: [{ k: 'a', t: '1947' }, { k: 'b', t: '1969' }, { k: 'c', t: '1957' }], answer: 'b' },
+          { id: 'r3_4', num: 4, type: 'mcq', prompt: 'True or false? Neil Armstrong said it was “one small step for a man”.', options: [{ k: 'a', t: 'True' }, { k: 'b', t: 'False' }], answer: 'a' },
+          { id: 'r3_5', num: 5, type: 'mcq', prompt: 'How high was the rocket?', options: [{ k: 'a', t: '111 metres' }, { k: 'b', t: '400,000 kilometres' }, { k: 'c', t: 'four metres' }], answer: 'a' },
+          { id: 'r3_6', num: 6, type: 'mcq', prompt: 'The text says the rocket was <b>huge</b>. What does <b>huge</b> mean?', options: [{ k: 'a', t: 'very fast' }, { k: 'b', t: 'very old' }, { k: 'c', t: 'very big' }], answer: 'c' },
+          { id: 'r3_7', num: 7, type: 'mcq', prompt: 'How long did Neil Armstrong spend on the moon?', options: [{ k: 'a', t: '45 minutes' }, { k: 'b', t: 'two and a half hours' }, { k: 'c', t: 'three minutes' }], answer: 'b' },
+          { id: 'r3_8', num: 8, type: 'mcq', prompt: 'How do you think Neil Armstrong felt when he walked on the moon? Which is the best answer?', options: [{ k: 'a', t: 'I think Neil Armstrong felt happy because he could walk on the moon.' }, { k: 'b', t: 'He walked on the moon.' }, { k: 'c', t: 'Happy.' }], answer: 'a' },
+          { id: 'r3_9', num: 9, type: 'writing', prompt: 'Now write your own answer. How do you think Neil Armstrong felt? Why?',
+            starter: 'I think Neil Armstrong felt ',
+            checklist: [
+              'I said how he felt (happy, excited, proud, scared…).',
+              'I gave a reason with because.',
+              'My sentence starts with a capital letter and ends with a full stop.'
+            ],
+            exampleAnswer: 'I think Neil Armstrong felt excited because he was the first man on the moon.'
+          },
+          { id: 'r3_10', num: 10, type: 'order', prompt: 'Put these 4 sentences from the text in the correct order (1 to 4).',
+            items: [
+              'He spent two and a half hours on the moon.',
+              'A few years later, men travelled to the moon.',
+              'The first man to walk on the moon was an astronaut called Neil Armstrong in 1969.',
+              'The rocket they used was huge – 111 metres high.'
+            ],
+            correctOrder: [
+              'A few years later, men travelled to the moon.',
+              'The rocket they used was huge – 111 metres high.',
+              'The first man to walk on the moon was an astronaut called Neil Armstrong in 1969.',
+              'He spent two and a half hours on the moon.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'r4',
+        title: '4. Text 3: Space shuttles',
+        subtitle: 'Read and answer',
+        readingTitle: 'What were space shuttles?',
+        readingParagraphs: [
+          'From 1981 to 2011, space shuttles flew into space and back. Space shuttles were planes that could fly in space.',
+          'They flew around the earth at 28,000 kilometres per hour. The astronauts saw a sunrise and a sunset every 45 minutes! Then they came back to earth and landed like a plane.'
+        ],
+        questions: [
+          { id: 'r4_1', num: 1, type: 'mcq', prompt: 'What is a space shuttle?', options: [{ k: 'a', t: 'tennis' }, { k: 'b', t: 'astronaut socks' }, { k: 'c', t: 'a space plane' }, { k: 'd', t: 'cake' }], answer: 'c' },
+          { id: 'r4_2', num: 2, type: 'mcq', prompt: 'How fast can a space shuttle fly?', options: [{ k: 'a', t: '28,000 kilometres per hour' }, { k: 'b', t: '400,000 kilometres per hour' }, { k: 'c', t: '60 kilometres per hour' }], answer: 'a' },
+          { id: 'r4_3', num: 3, type: 'mcq', prompt: 'When did space shuttles fly into space?', options: [{ k: 'a', t: 'in 1969' }, { k: 'b', t: 'from 1981 to 2011' }, { k: 'c', t: 'in 1947' }], answer: 'b' },
+          { id: 'r4_4', num: 4, type: 'mcq', prompt: 'True or false? Space shuttles flew around the earth.', options: [{ k: 'a', t: 'True' }, { k: 'b', t: 'False' }], answer: 'a' },
+          { id: 'r4_5', num: 5, type: 'mcq', prompt: 'How often did the astronauts see a sunrise and a sunset?', options: [{ k: 'a', t: 'every 45 minutes' }, { k: 'b', t: 'every year' }, { k: 'c', t: 'every day' }], answer: 'a' },
+          { id: 'r4_6', num: 6, type: 'mcq', prompt: 'True or false? Space shuttles were planes that could fly in space.', options: [{ k: 'a', t: 'True' }, { k: 'b', t: 'False' }], answer: 'a' },
+          { id: 'r4_7', num: 7, type: 'mcq', prompt: 'How did space shuttles land?', options: [{ k: 'a', t: 'like a bird' }, { k: 'b', t: 'in the ocean' }, { k: 'c', t: 'like a plane' }], answer: 'c' },
+          { id: 'r4_8', num: 8, type: 'mcq', prompt: 'True or false? Space shuttles flew around the moon.', options: [{ k: 'a', t: 'True' }, { k: 'b', t: 'False' }], answer: 'b' },
+          { id: 'r4_9', num: 9, type: 'mcq', prompt: 'Which question word asks about speed?', options: [{ k: 'a', t: 'How many' }, { k: 'b', t: 'How fast' }, { k: 'c', t: 'When' }], answer: 'b' },
+          { id: 'r4_10', num: 10, type: 'order', prompt: 'Put these 4 sentences from the text in the correct order (1 to 4).',
+            items: [
+              'The astronauts saw a sunrise and a sunset every 45 minutes!',
+              'Then they came back to earth and landed like a plane.',
+              'They flew around the earth at 28,000 kilometres per hour.',
+              'From 1981 to 2011, space shuttles flew into space and back.'
+            ],
+            correctOrder: [
+              'From 1981 to 2011, space shuttles flew into space and back.',
+              'They flew around the earth at 28,000 kilometres per hour.',
+              'The astronauts saw a sunrise and a sunset every 45 minutes!',
+              'Then they came back to earth and landed like a plane.'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'writing',
+    icon: '✍️',
+    title: 'Writing Review',
+    viTitle: 'Ôn tập Viết',
+    subtitle: 'Describe a dragon & An adventure with a dragon',
+    color: 'from-pink-500 to-rose-600',
+    badgeBg: 'bg-pink-100 text-pink-800',
+    border: 'border-pink-200',
+    topics: [
+      {
+        id: 'w1',
+        title: '1. Task 1: Describe a dragon',
+        subtitle: 'It is / It has got / It can',
+        learnTables: [
+          {
+            headers: ['Sentence pattern', 'Examples'],
+            rows: [
+              ['It is + adjective', 'It is long / red / small / beautiful.'],
+              ['It has got + noun', 'It has got wings / legs / a tail / ears.'],
+              ['It can + verb', 'It can jump / run / eat / fly / swim.'],
+              ['and – but', 'It has got short arms and short legs.\nIt can run but it can’t swim.']
+            ]
+          }
+        ],
+        tip: 'Remember to use capital letters, full stops (.), verbs, adjectives and conjunctions.',
+        questions: [
+          { id: 'w1_1', num: 1, type: 'mcq', prompt: 'It ______ green and yellow.', options: [{ k: 'a', t: 'has got' }, { k: 'b', t: 'can' }, { k: 'c', t: 'is' }], answer: 'c' },
+          { id: 'w1_2', num: 2, type: 'mcq', prompt: 'It ______ big wings.', options: [{ k: 'a', t: 'has got' }, { k: 'b', t: 'can' }, { k: 'c', t: 'is' }], answer: 'a' },
+          { id: 'w1_3', num: 3, type: 'mcq', prompt: 'It can ______.', options: [{ k: 'a', t: 'wings' }, { k: 'b', t: 'green' }, { k: 'c', t: 'fly' }], answer: 'c' },
+          { id: 'w1_4', num: 4, type: 'order', prompt: 'Make a sentence. Put the words in the right order.',
+            items: ['horns.', 'It', 'has got', 'sharp', 'two'],
+            correctOrder: ['It', 'has got', 'two', 'sharp', 'horns.'],
+            joinWithSpace: true
+          },
+          { id: 'w1_5', num: 5, type: 'order', prompt: 'Make a sentence. Put the words in the right order.',
+            items: ['It', 'can’t', 'can', 'swim.', 'fire', 'but it', 'breathe'],
+            correctOrder: ['It', 'can', 'breathe', 'fire', 'but it', 'can’t', 'swim.'],
+            joinWithSpace: true
+          },
+          { id: 'w1_6', num: 6, type: 'mcq', prompt: 'It has got a long neck ______ a long tail.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'a' },
+          { id: 'w1_7', num: 7, type: 'mcq', prompt: 'It can run ______ it can’t swim.', options: [{ k: 'a', t: 'and' }, { k: 'b', t: 'but' }], answer: 'b' },
+          { id: 'w1_8', num: 8, type: 'mcq', prompt: 'Which sentence is correct?', options: [{ k: 'a', t: 'it is a friendly dragon' }, { k: 'b', t: 'It is a friendly dragon' }, { k: 'c', t: 'It is a friendly dragon.' }], answer: 'c' },
+          { id: 'w1_9', num: 9, type: 'writing', prompt: 'Now describe a dragon. Answer the questions, then put your answers into one short paragraph. 🐉',
+            guidingQuestions: ['What colour is it?', 'How is it? Is it big or small?', 'What can it do?', 'What has it got?'],
+            wordGroups: [
+              { label: 'Adjectives (It is…)', words: ['long', 'red', 'small', 'big', 'beautiful', 'green'] },
+              { label: 'Nouns (It has got…)', words: ['wings', 'legs', 'a tail', 'ears'] },
+              { label: 'Verbs (It can…)', words: ['jump', 'run', 'eat', 'fly', 'swim'] }
+            ],
+            viTip: 'Em hãy trả lời các câu hỏi gợi ý rồi ghép lại thành một đoạn miêu tả ngắn.',
+            checklist: [
+              'I wrote It is + an adjective (colour or size).',
+              'I wrote It has got + a noun.',
+              'I wrote It can + a verb.',
+              'I used and or but.',
+              'Every sentence starts with a capital letter and ends with a full stop.'
+            ],
+            exampleAnswer: 'My dragon is green and gold. It is very big and beautiful. It has got two huge wings, a long neck and sharp claws. It can fly and it can breathe fire, but it can\'t swim. It is a friendly dragon.'
+          }
+        ]
+      },
+      {
+        id: 'w2',
+        title: '2. Task 2: An adventure with a dragon',
+        subtitle: 'Past tense paragraph',
+        learnIntro: 'Imagine that you had an adventure with a dragon last week. Use the past simple tense to write an adventure paragraph.',
+        learnTables: [
+          {
+            headers: ['Question', 'Help'],
+            rows: [
+              ['Where did you go?', 'We flew / went to … (noun)'],
+              ['What did you see?', 'I saw … (adjective + noun)'],
+              ['What did you do?', 'We swam in a … (adjective + noun)'],
+              ['What did the dragon eat?', 'The dragon ate … (noun)'],
+              ['How did you feel at the end?', 'I felt … (adjective)']
+            ]
+          },
+          {
+            headers: ['Past tense verbs', 'Adjectives', 'Nouns'],
+            rows: [
+              ['flew, went, walked, ran, saw, met, found, swam, jumped, ate, felt', 'huge, green, quiet, beautiful, white, cute, big, cold, deep, delicious, enormous, happy, excited, scared', 'mountain, forest, cave, castle, flowers, bird, lake, river, pool, fruit, fish, cookies, meat']
+            ]
+          }
+        ],
+        tip: 'Remember to use past tense verbs and adjectives to describe your adventure!',
+        questions: [
+          { id: 'w2_1', num: 1, type: 'mcq', prompt: 'Last week, we ______ to a castle.', options: [{ k: 'a', t: 'fly' }, { k: 'b', t: 'flew' }, { k: 'c', t: 'flying' }], answer: 'b' },
+          { id: 'w2_2', num: 2, type: 'mcq', prompt: 'I ______ a huge green bird.', options: [{ k: 'a', t: 'seed' }, { k: 'b', t: 'saw' }, { k: 'c', t: 'see' }], answer: 'b' },
+          { id: 'w2_3', num: 3, type: 'mcq', prompt: 'We swam in a ______ lake.', options: [{ k: 'a', t: 'deep' }, { k: 'b', t: 'scared' }, { k: 'c', t: 'delicious' }], answer: 'a' },
+          { id: 'w2_4', num: 4, type: 'mcq', prompt: 'The dragon ______ some delicious fruit.', options: [{ k: 'a', t: 'ate' }, { k: 'b', t: 'eats' }, { k: 'c', t: 'eated' }], answer: 'a' },
+          { id: 'w2_5', num: 5, type: 'mcq', prompt: 'At the end of the adventure, I ______ happy.', options: [{ k: 'a', t: 'feeled' }, { k: 'b', t: 'felt' }, { k: 'c', t: 'feel' }], answer: 'b' },
+          { id: 'w2_6', num: 6, type: 'order', prompt: 'Put the adventure in order (1 to 5).',
+            items: [
+              'At the end, I felt tired but happy.',
+              'Last week, I had an adventure with a dragon.',
+              'We flew to a big, quiet forest.',
+              'Then the dragon ate some fish.',
+              'We saw beautiful flowers and a cute bird.'
+            ],
+            correctOrder: [
+              'Last week, I had an adventure with a dragon.',
+              'We flew to a big, quiet forest.',
+              'We saw beautiful flowers and a cute bird.',
+              'Then the dragon ate some fish.',
+              'At the end, I felt tired but happy.'
+            ]
+          },
+          { id: 'w2_7', num: 7, type: 'writing', prompt: 'Now write your adventure paragraph. Answer the questions and put your answers into one paragraph.',
+            guidingQuestions: ['Where did you go?', 'What did you see?', 'What did you do?', 'What did the dragon eat?', 'How did you feel at the end of the adventure?'],
+            wordGroups: [
+              { label: 'Past tense verbs', words: ['flew', 'went', 'walked', 'ran', 'saw', 'met', 'found', 'swam', 'jumped', 'ate', 'felt'] },
+              { label: 'Adjectives', words: ['huge', 'green', 'quiet', 'beautiful', 'white', 'cute', 'big', 'cold', 'deep', 'delicious', 'enormous', 'happy', 'excited', 'scared'] },
+              { label: 'Nouns', words: ['mountain', 'forest', 'cave', 'castle', 'flowers', 'bird', 'lake', 'river', 'pool', 'fruit', 'fish', 'cookies', 'meat'] }
+            ],
+            viTip: 'Em hãy trả lời các câu hỏi gợi ý rồi ghép lại thành một đoạn văn ngắn.',
+            starter: 'Last week, I had an adventure with a dragon. We ',
+            checklist: [
+              'I answered all five questions.',
+              'I used past tense verbs (flew, saw, swam, ate, felt…).',
+              'I used adjectives to describe things.',
+              'Every sentence starts with a capital letter and ends with a full stop.'
+            ],
+            exampleAnswer: 'Last week, I had an adventure with a dragon. We flew to a huge, cold mountain. I saw an enormous cave and a beautiful white bird. We swam in a deep, quiet lake. The dragon ate some delicious fish. At the end of the adventure, I felt tired but very happy.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'maths',
+    icon: '🔢',
+    title: 'Maths Review',
+    viTitle: 'Ôn tập Toán tiếng Anh',
+    subtitle: 'Comparisons, Place value, Number lines, 2D shapes, Doubling & Halving',
+    color: 'from-amber-500 to-orange-600',
+    badgeBg: 'bg-amber-100 text-amber-800',
+    border: 'border-amber-200',
+    topics: [
+      {
+        id: 'm1',
+        title: '1. Greater than and less than',
+        subtitle: '> < =',
+        learnIntro: 'We compare numbers using greater than (>), less than (<) and equal to (=). (So sánh số: lớn hơn, bé hơn, bằng.)\n\n• Fifty is less than one hundred. 50 < 100\n• Four hundred is greater than three hundred. 400 > 300\n• One hundred and fifty is equal to one hundred and fifty. 150 = 150',
+        tip: 'The open mouth of the crocodile always eats the bigger number.',
+        questions: [
+          { id: 'm1_1', num: 1, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>770  ◯  546</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'a' },
+          { id: 'm1_2', num: 2, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>390  ◯  620</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'b' },
+          { id: 'm1_3', num: 3, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>150  ◯  365</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'b' },
+          { id: 'm1_4', num: 4, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>110  ◯  110</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'c' },
+          { id: 'm1_5', num: 5, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>990  ◯  990</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'c' },
+          { id: 'm1_6', num: 6, type: 'mcq', prompt: 'Choose the correct symbol.\n<b>528  ◯  280</b>', options: [{ k: 'a', t: '>' }, { k: 'b', t: '<' }, { k: 'c', t: '=' }], answer: 'a' },
+          { id: 'm1_7', num: 7, type: 'mcq', prompt: 'Choose the correct words.\nFour hundred is ______ three hundred.', options: [{ k: 'a', t: 'equal to' }, { k: 'b', t: 'less than' }, { k: 'c', t: 'greater than' }], answer: 'c' },
+          { id: 'm1_8', num: 8, type: 'mcq', prompt: 'Choose the correct words.\nTwo hundred and five is ______ two hundred and fifty.', options: [{ k: 'a', t: 'greater than' }, { k: 'b', t: 'equal to' }, { k: 'c', t: 'less than' }], answer: 'c' }
+        ]
+      },
+      {
+        id: 'm2',
+        title: '2. Place value',
+        subtitle: 'Hundreds, tens, units',
+        learnIntro: 'Each place has a name: hundreds, tens and units (ones). (Hàng giá trị: trăm – chục – đơn vị.)\nEach place also has a value: 475 = 400 + 70 + 5 = 4 hundreds, 7 tens, 5 units.',
+        learnTables: [
+          {
+            headers: ['Number', 'hundreds', 'tens', 'units'],
+            rows: [['475', '4', '7', '5']]
+          }
+        ],
+        tip: 'Bigger numbers have a thousands place too: 5942 = 5 thousands, 9 hundreds, 4 tens, 2 units → five thousand nine hundred and forty-two.',
+        questions: [
+          { id: 'm2_1', num: 1, type: 'input', prompt: 'Write <b>eight hundred and twenty-seven</b> in digits (numbers).', answers: ['827'], displayAnswer: '827' },
+          { id: 'm2_2', num: 2, type: 'mcq', prompt: 'Choose <b>5942</b> in words.', options: [{ k: 'a', t: 'five thousand nine hundred and twenty-four' }, { k: 'b', t: 'five hundred and ninety-four' }, { k: 'c', t: 'five thousand nine hundred and forty-two' }], answer: 'c' },
+          { id: 'm2_3', num: 3, type: 'input', prompt: 'Number: <b>974</b>. How many <b>hundreds</b>?', answers: ['9'], displayAnswer: '9' },
+          { id: 'm2_4', num: 4, type: 'input', prompt: 'Number: <b>974</b>. How many <b>tens</b>?', answers: ['7'], displayAnswer: '7' },
+          { id: 'm2_5', num: 5, type: 'input', prompt: 'Number: <b>974</b>. How many <b>units</b>?', answers: ['4'], displayAnswer: '4' },
+          { id: 'm2_6', num: 6, type: 'input', prompt: 'Number: <b>165</b>. How many <b>tens</b>?\n(hundreds: 1 · tens: ? · units: 5)', answers: ['6'], displayAnswer: '6' },
+          { id: 'm2_7', num: 7, type: 'mcq', prompt: 'What is the value of the <b>7</b> in <b>475</b>?', options: [{ k: 'a', t: '700' }, { k: 'b', t: '70' }, { k: 'c', t: '7' }], answer: 'b' },
+          { id: 'm2_8', num: 8, type: 'mcq', prompt: 'Which number has 3 hundreds, 0 tens and 8 units?', options: [{ k: 'a', t: '38' }, { k: 'b', t: '380' }, { k: 'c', t: '308' }], answer: 'c' }
+        ]
+      },
+      {
+        id: 'm3',
+        title: '3. Number lines',
+        subtitle: 'Missing numbers',
+        learnIntro: 'Find the <b>step</b> first. How much does the number line go up each time?\n• From 200 to 300 there are 10 steps, so each step is <b>10</b>.\n• 200, <b>210</b>, 220, 230, 240, 250, 260, 270, <b>280</b>, 290, 300',
+        learnNumberLine: { labels: ['200', '', '', '', '', '250', '', '', '', '', '300'], missingIdx: -1 },
+        questions: [
+          { id: 'm3_1', num: 1, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['400', '?', '', '', '', '500', '', '', '', '', '600'], missingIdx: 1 }, answers: ['420'], displayAnswer: '420' },
+          { id: 'm3_2', num: 2, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['400', '', '', '', '', '500', '', '', '?', '', '600'], missingIdx: 8 }, answers: ['560'], displayAnswer: '560' },
+          { id: 'm3_3', num: 3, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['0', '?', '40', '60', '80', '100', '120', '140', '160', '180', '200'], missingIdx: 1 }, answers: ['20'], displayAnswer: '20' },
+          { id: 'm3_4', num: 4, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['0', '20', '40', '60', '80', '100', '120', '?', '160', '180', '200'], missingIdx: 7 }, answers: ['140'], displayAnswer: '140' },
+          { id: 'm3_5', num: 5, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['100', '150', '200', '250', '?', '350', '400', '450', '500', '550', '600'], missingIdx: 4 }, answers: ['300'], displayAnswer: '300' },
+          { id: 'm3_6', num: 6, type: 'input', prompt: 'What is the missing number?', numberLine: { labels: ['100', '150', '200', '250', '300', '350', '400', '450', '500', '550', '?'], missingIdx: 10 }, answers: ['600'], displayAnswer: '600' },
+          { id: 'm3_7', num: 7, type: 'mcq', prompt: 'What is the <b>step</b> on this number line?', numberLine: { labels: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], missingIdx: -1 }, options: [{ k: 'a', t: '5' }, { k: 'b', t: '100' }, { k: 'c', t: '10' }], answer: 'c' }
+        ]
+      },
+      {
+        id: 'm4',
+        title: '4. 2D shapes and right angles',
+        subtitle: 'Sides, angles, 90°',
+        learnIntro: 'A <b>right angle</b> is <b>90°</b>. It looks like the corner of a square. We draw a small square to show it.',
+        learnShapes: [
+          { shape: 'triangle', name: 'triangle', sides: 3, angles: 3, rightAngles: 0 },
+          { shape: 'square', name: 'square', sides: 4, angles: 4, rightAngles: 4 },
+          { shape: 'rectangle', name: 'rectangle', sides: 4, angles: 4, rightAngles: 4 },
+          { shape: 'pentagon', name: 'pentagon', sides: 5, angles: 5, rightAngles: 0 },
+          { shape: 'hexagon', name: 'hexagon', sides: 6, angles: 6, rightAngles: 0 }
+        ],
+        showRightAngleDiagram: true,
+        questions: [
+          { id: 'm4_1', num: 1, type: 'mcq', prompt: 'What is the name of this shape?', shape: 'pentagon', options: [{ k: 'a', t: 'hexagon' }, { k: 'b', t: 'pentagon' }, { k: 'c', t: 'triangle' }], answer: 'b' },
+          { id: 'm4_2', num: 2, type: 'mcq', prompt: 'What is the name of this shape?', shape: 'hexagon', options: [{ k: 'a', t: 'rectangle' }, { k: 'b', t: 'hexagon' }, { k: 'c', t: 'pentagon' }], answer: 'b' },
+          { id: 'm4_3', num: 3, type: 'input', prompt: 'How many <b>sides</b> does a triangle have?', shape: 'triangle', answers: ['3'], displayAnswer: '3' },
+          { id: 'm4_4', num: 4, type: 'input', prompt: 'How many <b>right angles</b> does a square have?', shape: 'square', answers: ['4'], displayAnswer: '4' },
+          { id: 'm4_5', num: 5, type: 'input', prompt: 'How many <b>angles</b> does a hexagon have?', shape: 'hexagon', answers: ['6'], displayAnswer: '6' },
+          { id: 'm4_6', num: 6, type: 'input', prompt: 'How many <b>right angles</b> does this hexagon have?', shape: 'hexagon', answers: ['0'], displayAnswer: '0' },
+          { id: 'm4_7', num: 7, type: 'mcq', prompt: 'How many degrees is a <b>right angle</b>?', options: [{ k: 'a', t: '45°' }, { k: 'b', t: '90°' }, { k: 'c', t: '180°' }], answer: 'b' },
+          { id: 'm4_8', num: 8, type: 'mcq', prompt: 'Which shape has <b>no sides</b> and <b>no angles</b>?', options: [{ k: 'a', t: 'triangle' }, { k: 'b', t: 'square' }, { k: 'c', t: 'circle' }], answer: 'c' }
+        ]
+      },
+      {
+        id: 'm5',
+        title: '5. Doubling and halving',
+        subtitle: '× 2 and ÷ 2',
+        learnIntro: 'To <b>double</b> means that we are multiplying by two. Double = × 2 (Gấp đôi = nhân 2)\n• What is double 10? Double 10 = 10 × 2 = <b>20</b>\n\nTo <b>halve</b> means that we are dividing by 2. Halve = ÷ 2 (Chia đôi = chia 2)\n• What is half of 10? Half of 10 = 10 ÷ 2 = <b>5</b>',
+        questions: [
+          { id: 'm5_1', num: 1, type: 'input', prompt: 'Double 3 is…', answers: ['6'], displayAnswer: '6' },
+          { id: 'm5_2', num: 2, type: 'input', prompt: 'Double 12 is…', answers: ['24'], displayAnswer: '24' },
+          { id: 'm5_3', num: 3, type: 'input', prompt: 'Double 43 is…', answers: ['86'], displayAnswer: '86' },
+          { id: 'm5_4', num: 4, type: 'input', prompt: 'Half of 4 is…', answers: ['2'], displayAnswer: '2' },
+          { id: 'm5_5', num: 5, type: 'input', prompt: 'Half of 10 is…', answers: ['5'], displayAnswer: '5' },
+          { id: 'm5_6', num: 6, type: 'input', prompt: 'Half of 50 is…', answers: ['25'], displayAnswer: '25' },
+          { id: 'm5_7', num: 7, type: 'mcq', prompt: 'To <b>halve</b> a number means…', options: [{ k: 'a', t: 'multiply by 2' }, { k: 'b', t: 'add 2' }, { k: 'c', t: 'divide by 2' }], answer: 'c' },
+          { id: 'm5_8', num: 8, type: 'input', prompt: 'Lan has 7 sweets. Minh has <b>double</b> that number. How many sweets does Minh have?', answers: ['14', '14 sweets'], displayAnswer: '14' }
+        ]
+      }
+    ]
+  }
+];
+
+// ============================================================================
+// 2. APP STATE & PERSISTENCE
+// ============================================================================
+const STORAGE_KEY = 'grade3_sem1_review_v2';
+
+let state = {
+  view: 'home', // 'home' | 'subject'
+  subjectId: 'vocab',
+  topicIdx: 0,
+  mode: 'learn', // 'learn' | 'practise'
+  soundEnabled: true,
+  progress: {}, // { [qId]: { correct: boolean, attempts: number } }
+  // Temporary UI states for interactive widgets
+  matchSelection: {}, // { [qId]: { leftSelected: string|null, matched: { [left]: right } } }
+  classifyState: {}, // { [qId]: { selectedWord: string|null, placements: { [word]: colId } } }
+  orderState: {}, // { [qId]: string[] }
+  writingDrafts: {}, // { [qId]: { text: string, checks: boolean[], showExample: boolean } }
+};
+
+state.history = {};
+let storageOK = true;
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state.progress = parsed.progress || {};
+        state.writingDrafts = parsed.writingDrafts || {};
+        state.history = parsed.history || {};
+        if (['home','subject','report','mistakes'].includes(parsed.view)) state.view=parsed.view;
+        const subject=SUBJECTS.find(x=>x.id===parsed.subjectId);
+        if(subject){state.subjectId=subject.id;state.topicIdx=Number.isInteger(parsed.topicIdx)&&subject.topics[parsed.topicIdx]?parsed.topicIdx:0;}
+        if(['learn','practise'].includes(parsed.mode))state.mode=parsed.mode;
+        if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+      }
+    }
+  } catch (e) { storageOK = false; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      progress: state.progress, view: state.view, subjectId: state.subjectId, topicIdx: state.topicIdx, mode: state.mode,
+      soundEnabled: state.soundEnabled, writingDrafts: state.writingDrafts, history: state.history
+    }));
+  } catch (e) { storageOK = false; }
+  const status = document.getElementById("storage-status"); if(status) status.textContent = storageOK ? "Local storage available · Tiến độ lưu trên trình duyệt này" : "Không thể lưu tiến độ trên trình duyệt này";
+}
+
+// ============================================================================
+// 3. AUDIO (Web Speech API + Web Audio API Chime)
+// ============================================================================
+let audioCtx = null;
+function playTone(isSuccess) {
+  if (!state.soundEnabled) return;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (isSuccess) {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now); // C5
+      osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+      osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.setValueAtTime(190, now + 0.1);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+  } catch (e) {}
+}
+
+function speakEnglish(text) {
+  if (!state.soundEnabled) {
+    showToast('Âm thanh đang tắt. Bấm 🔊 ở góc trên để bật lại nhé!');
+    return;
+  }
+  try {
+    if (!('speechSynthesis' in window)) {
+      showToast('Trình duyệt chưa hỗ trợ đọc giọng nói.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const clean = String(text).replace(/<[^>]+>/g, '').replace(/______/g, 'blank');
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'en-GB';
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+// ============================================================================
+// 4. SVG RENDERERS FOR MATHS (NUMBER LINES & 2D SHAPES)
+// ============================================================================
+function renderNumberLineSVG(nl) {
+  const count = nl.labels.length;
+  const w = 640, h = 84;
+  const padX = 36;
+  const stepX = (w - padX * 2) / (count - 1);
+  let ticks = '';
+  for (let i = 0; i < count; i++) {
+    const x = padX + i * stepX;
+    ticks += `<line x1="${x}" y1="22" x2="${x}" y2="38" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`;
+    const lbl = nl.labels[i];
+    if (i === nl.missingIdx || lbl === '?') {
+      ticks += `<rect x="${x - 20}" y="44" width="40" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>`;
+      ticks += `<text x="${x}" y="63" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">?</text>`;
+    } else if (lbl !== '') {
+      ticks += `<text x="${x}" y="63" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${lbl}</text>`;
+    }
+  }
+  return `
+    <div class="w-full overflow-x-auto py-2">
+      <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-2xl mx-auto h-auto select-none">
+        <line x1="${padX - 10}" y1="30" x2="${w - padX + 10}" y2="30" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        ${ticks}
+      </svg>
+    </div>
+  `;
+}
+
+function renderShapeSVG(shape, size = 84) {
+  let inner = '';
+  if (shape === 'triangle') {
+    inner = `<polygon points="50,12 88,82 12,82" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>`;
+  } else if (shape === 'square') {
+    inner = `<rect x="16" y="16" width="68" height="68" fill="#94a3b8" stroke="#0f172a" stroke-width="3.5"/>`;
+  } else if (shape === 'rectangle') {
+    inner = `<rect x="8" y="24" width="84" height="52" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.5"/>`;
+  } else if (shape === 'pentagon') {
+    inner = `<polygon points="50,10 88,38 74,84 26,84 12,38" fill="#94a3b8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>`;
+  } else if (shape === 'hexagon') {
+    inner = `<polygon points="30,14 70,14 90,50 70,86 30,86 10,50" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="inline-block shrink-0">${inner}</svg>`;
+}
+
+function renderRightAngleSVG() {
+  return `
+    <svg width="96" height="80" viewBox="0 0 96 80" class="mx-auto my-2">
+      <polyline points="20,10 20,65 82,65" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="20" y="51" width="14" height="14" fill="none" stroke="#475569" stroke-width="2.5"/>
+      <text x="44" y="48" font-size="16" font-weight="700" fill="#475569">90°</text>
+    </svg>
+  `;
+}
+
+// ============================================================================
+// 5. HELPERS FOR PROGRESS & STATS
+// ============================================================================
+function getSubjectStats(subj) {
+  let total = 0, done = 0;
+  subj.topics.forEach(t => {
+    t.questions.forEach(q => {
+      total++;
+      if (state.progress[q.id]?.correct) done++;
+    });
+  });
+  return { total, done };
+}
+
+function getTopicStats(topic) {
+  let total = topic.questions.length, done = 0;
+  topic.questions.forEach(q => {
+    if (state.progress[q.id]?.correct) done++;
+  });
+  return { total, done };
+}
+
+function getTotalStars() {
+  return Object.values(state.progress).filter(p => p.correct).length;
+}
+
+function recordAttempt(qId, ok) {
+ const x = state.history[qId] ||= {attempts:0, wrong:0, first:ok}; x.attempts++; if(!ok)x.wrong++; saveState();
+}
+function markCorrect(qId) {
+ if(findQuestion(qId)?.type !== "writing") recordAttempt(qId,true);
+  const wasCorrect = state.progress[qId]?.correct;
+  state.progress[qId] = { correct: true, attempts: (state.progress[qId]?.attempts || 0) + 1 };
+  saveState();
+  playTone(true);
+  if (!wasCorrect) {
+    try {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
+      }
+    } catch (e) {}
+  }
+  updateHeaderStars();
+}
+
+function updateHeaderStars() {
+  document.getElementById('total-stars').textContent = getTotalStars();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function normalizeText(s, exactCase = false) {
+  let out = String(s).trim().replace(/\s+/g, ' ').replace(/’/g, "'");
+  if (!exactCase) {
+    out = out.toLowerCase().replace(/[.!?]+$/, '');
+  }
+  return out;
+}
+
+// ============================================================================
+// 6. RENDERING VIEWS
+// ============================================================================
+function render() {
+  saveState();
+  updateHeaderStars();
+  const root = document.getElementById('app-root');
+  const subtitleEl = document.getElementById('header-subtitle');
+
+  if (state.view === "report" || state.view === "mistakes") { subtitleEl.textContent = state.view === "report" ? "Parent Report" : "Review Mistakes"; root.innerHTML = reportView(); return; }
+  if (state.view === "exam") { root.innerHTML = examView(); return; }
+  if (state.view === 'home') {
+    subtitleEl.textContent = '5 môn ôn tập Học kỳ 1 · Bấm chọn môn để bắt đầu';
+    root.innerHTML = renderHome();
+  } else {
+    const subj = SUBJECTS.find(s => s.id === state.subjectId) || SUBJECTS[0];
+    const topic = subj.topics[state.topicIdx] || subj.topics[0];
+    subtitleEl.textContent = `${subj.title} · ${topic.title}`;
+    root.innerHTML = renderSubject(subj, topic);
+  }
+}
+
+function renderHome() {
+  const totalAll = SUBJECTS.reduce((acc, s) => acc + getSubjectStats(s).total, 0);
+  const doneAll = SUBJECTS.reduce((acc, s) => acc + getSubjectStats(s).done, 0);
+  const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+
+  const cards = SUBJECTS.map(s => {
+    const { total, done } = getSubjectStats(s);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `
+      <button type="button" data-action="open-subject" data-subject="${s.id}"
+        class="tap-btn text-left bg-white rounded-2xl border ${s.border} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} text-white text-2xl flex items-center justify-center shadow-sm">${s.icon}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${s.badgeBg}">${s.topics.length} chủ đề</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">${s.title}</h3>
+          <p class="text-xs font-semibold text-slate-500 mb-1">${s.viTitle}</p>
+          <p class="text-sm text-slate-600 line-clamp-2">${s.subtitle}</p>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+            <span>Tiến độ: ${done}/${total} câu</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r ${s.color} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  return `
+    <div class="fade-in space-y-6">
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 rounded-3xl p-6 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">LỚP 3 · ÔN TẬP HỌC KỲ 1</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">Chào bé! Cùng ôn tập nhé 🚀</h2>
+            <p class="text-sm sm:text-base text-blue-50">Chọn 1 trong 5 môn bên dưới để xem phần <b>Học bài (LEARN)</b> và làm <b>Bài tập (PRACTISE)</b>.</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl p-4 min-w-[170px] text-center shrink-0">
+            <div class="text-xs font-semibold text-blue-100 uppercase">Tổng tiến độ</div>
+            <div class="text-2xl font-extrabold mt-0.5">${doneAll} / ${totalAll}</div>
+            <div class="text-xs text-blue-100 mt-0.5">⭐ ${pctAll}% hoàn thành</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${cards}
+        ${[["report","📊","Parent Report","Báo cáo học tập","Xem tiến độ và tỷ lệ trả lời đúng.","from-indigo-500 to-violet-600","border-indigo-200","bg-indigo-100 text-indigo-700",`${pctAll}% hoàn thành`],["mistakes","🔁","Review Mistakes","Ôn lại câu sai","Luyện tập những câu từng trả lời sai.","from-rose-500 to-pink-600","border-rose-200","bg-rose-100 text-rose-700",`${Object.values(state.history).filter(x=>x.wrong>0).length} câu`],["exam-start","📝","Mock Exam","Thi thử","15 câu trắc nghiệm ngẫu nhiên.","from-blue-500 to-cyan-600","border-blue-200","bg-blue-100 text-blue-700","15 câu"]].map(([action,icon,title,vi,desc,color,border,badge,stat])=>`<button type="button" data-action="${action}" class="tap-btn text-left bg-white rounded-2xl border ${border} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4"><div><div class="flex items-center justify-between gap-2 mb-3"><span class="w-12 h-12 rounded-2xl bg-gradient-to-br ${color} text-white text-2xl flex items-center justify-center">${icon}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${stat}</span></div><h3 class="text-lg font-extrabold text-slate-900">${title}</h3><p class="text-xs font-semibold text-slate-500 mb-1">${vi}</p><p class="text-sm text-slate-600">${desc}</p></div><span class="text-sm font-bold text-indigo-600">Mở →</span></button>`).join('')}
+      </div>
+
+    </div>
+  `;
+}
+
+function renderSubject(subj, topic) {
+  const topicTabs = subj.topics.map((t, idx) => {
+    const { total, done } = getTopicStats(t);
+    const active = idx === state.topicIdx;
+    return `
+      <button type="button" data-action="select-topic" data-idx="${idx}"
+        class="tap-btn shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition flex items-center gap-2 ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">
+        <span>${t.title}</span>
+        <span class="text-xs px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : (done === total ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600')}">${done}/${total}</span>
+      </button>
+    `;
+  }).join('');
+
+  const { total, done } = getTopicStats(topic);
+
+  return `
+    <div class="fade-in space-y-5">
+      <!-- Subject Header & Topic Pills -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${subj.color} text-white text-xl flex items-center justify-center">${subj.icon}</span>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">${subj.title}</h2>
+              <p class="text-xs text-slate-500">${topic.unit || topic.subtitle || subj.viTitle}</p>
+            </div>
+          </div>
+          <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
+            <button type="button" data-action="set-mode" data-mode="learn"
+              class="tap-btn px-4 py-1.5 rounded-lg text-sm font-bold transition ${state.mode === 'learn' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+              📖 LEARN (Học bài)
+            </button>
+            <button type="button" data-action="set-mode" data-mode="practise"
+              class="tap-btn px-4 py-1.5 rounded-lg text-sm font-bold transition ${state.mode === 'practise' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+              ✏️ PRACTISE (${done}/${total})
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${topicTabs}
+        </div>
+      </div>
+
+      <!-- Body -->
+      ${state.mode === 'learn' ? renderLearnView(subj, topic) : renderPractiseView(subj, topic)}
+    </div>
+  `;
+}
+
+function renderLearnView(subj, topic) {
+  let html = '<div class="space-y-4">';
+
+  if (topic.learnIntro) {
+    html += `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex items-start justify-between gap-3">
+          <div class="text-sm sm:text-base text-slate-800 whitespace-pre-line leading-relaxed">${topic.learnIntro}</div>
+          <button type="button" data-action="speak" data-text="${escapeHtml(topic.learnIntro)}" class="tap-btn shrink-0 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100">🔊 Nghe</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Vocabulary word cards
+  if (topic.words) {
+    html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
+    topic.words.forEach(w => {
+      html += `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-2xl flex items-center justify-center shrink-0">${w.emoji}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-base font-extrabold text-slate-900">${w.word}</span>
+                <span class="text-xs font-semibold text-indigo-600 ml-1">(${w.pos})</span>
+              </div>
+              <button type="button" data-action="speak" data-text="${escapeHtml(w.word + '. ' + w.def)}" class="tap-btn px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">🔊</button>
+            </div>
+            <p class="text-sm text-slate-600 mt-1">${w.def}</p>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  // Grammar blocks
+  if (topic.learnBlocks) {
+    topic.learnBlocks.forEach(b => {
+      html += `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <h4 class="font-extrabold text-slate-900 mb-1.5">${b.title}</h4>
+          <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${b.text}</p>
+        </div>
+      `;
+    });
+  }
+
+  // Learn tables
+  if (topic.learnTables) {
+    topic.learnTables.forEach(tbl => {
+      html += `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-100 text-slate-700 font-bold">
+                <tr>${tbl.headers.map(h => `<th class="px-4 py-2.5 border-b border-slate-200">${h}</th>`).join('')}</tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${tbl.rows.map(r => `<tr>${r.map((cell, ci) => `<td class="px-4 py-2.5 whitespace-pre-line ${ci === 0 ? 'font-bold text-slate-900' : 'text-slate-700'}">${cell}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  // Reading passage in Learn view too
+  if (topic.readingParagraphs) {
+    html += renderReadingCard(topic);
+  }
+
+  // Maths Number line Learn
+  if (topic.learnNumberLine) {
+    html += `<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">${renderNumberLineSVG(topic.learnNumberLine)}</div>`;
+  }
+
+  // Maths 2D Shapes Learn
+  if (topic.learnShapes) {
+    html += `
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="px-4 py-2.5">Shape</th>
+                <th class="px-4 py-2.5">Name</th>
+                <th class="px-4 py-2.5">Sides</th>
+                <th class="px-4 py-2.5">Angles</th>
+                <th class="px-4 py-2.5">Right angles (in these shapes)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${topic.learnShapes.map(s => `
+                <tr>
+                  <td class="px-4 py-2">${renderShapeSVG(s.shape, 52)}</td>
+                  <td class="px-4 py-2 font-bold text-slate-900">${s.name}</td>
+                  <td class="px-4 py-2">${s.sides}</td>
+                  <td class="px-4 py-2">${s.angles}</td>
+                  <td class="px-4 py-2">${s.rightAngles}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (topic.showRightAngleDiagram) {
+    html += `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-xs">
+        <div class="text-xs font-bold text-slate-500 uppercase mb-1">Right angle = 90°</div>
+        ${renderRightAngleSVG()}
+      </div>
+    `;
+  }
+
+  if (topic.tip) {
+    html += `
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+        <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-xs font-extrabold shrink-0 mt-0.5">TIP</span>
+        <p class="text-sm text-amber-950 font-medium">${topic.tip}</p>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="pt-2 flex justify-end">
+      <button type="button" data-action="set-mode" data-mode="practise"
+        class="tap-btn px-6 py-3 rounded-2xl bg-gradient-to-r ${subj.color} text-white font-extrabold text-sm sm:text-base shadow-md hover:opacity-95">
+        Bắt đầu làm bài tập (PRACTISE) →
+      </button>
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderReadingCard(topic) {
+  const fullText = topic.readingTitle + '. ' + topic.readingParagraphs.join(' ');
+  return `
+    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">READ</span>
+        <button type="button" data-action="speak" data-text="${escapeHtml(fullText)}" class="tap-btn px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100">
+          🔊 Nghe bài đọc
+        </button>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">${topic.readingTitle}</h3>
+      <div class="space-y-2.5 text-sm sm:text-base text-slate-800 leading-relaxed">
+        ${topic.readingParagraphs.map(p => `<p>${p}</p>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPractiseView(subj, topic) {
+  let html = '<div class="space-y-4">';
+  if (topic.readingParagraphs) {
+    html += renderReadingCard(topic);
+  }
+
+  topic.questions.forEach(q => {
+    const prog = state.progress[q.id];
+    const isDone = prog?.correct;
+    html += `
+      <div id="qcard-${q.id}" class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} p-5 shadow-xs space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-lg ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${q.num}</span>
+            <div class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line">${q.prompt}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-action="speak" data-text="${escapeHtml(q.prompt)}" class="tap-btn px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold hover:bg-indigo-50 hover:text-indigo-700" title="Nghe câu hỏi">🔊</button>
+            ${isDone ? `<span class="text-emerald-600 font-extrabold text-sm">⭐ ${q.type === 'writing' ? 'Hoàn thành' : 'Đúng!'}</span>` : ''}
+          </div>
+        </div>
+        ${q.visual ? `<div class="text-5xl text-center py-2 bg-slate-50 rounded-xl">${q.visual}</div>` : ''}
+        ${q.numberLine ? renderNumberLineSVG(q.numberLine) : ''}
+        ${q.shape ? `<div class="flex justify-center py-2 bg-slate-50 rounded-xl">${renderShapeSVG(q.shape, 96)}</div>` : ''}
+        ${renderQuestionBody(q)}
+      </div>
+    `;
+  });
+
+  // Next topic button
+  if (state.topicIdx < subj.topics.length - 1) {
+    html += `
+      <div class="pt-2 flex justify-end">
+        <button type="button" data-action="select-topic" data-idx="${state.topicIdx + 1}"
+          class="tap-btn px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
+          Chủ đề tiếp theo →
+        </button>
+      </div>
+    `;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderQuestionBody(q) {
+  const prog = state.progress[q.id];
+
+  if (q.type === 'mcq') {
+    return `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        ${q.options.map(opt => {
+          const isCorrectChoice = prog?.correct && opt.k === q.answer;
+          const isWrongChoice = prog && !prog.correct && prog.lastChoice === opt.k;
+          let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-indigo-50 hover:border-indigo-300';
+          if (isCorrectChoice) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-400';
+          else if (isWrongChoice) cls = 'bg-rose-50 border-rose-400 text-rose-900';
+          return `
+            <button type="button" data-action="mcq" data-qid="${q.id}" data-choice="${opt.k}"
+              class="tap-btn text-left px-4 py-3 rounded-xl border font-semibold text-sm sm:text-base flex items-center gap-3 ${cls}">
+              <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">${opt.k}</span>
+              <span>${escapeHtml(opt.t)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      ${prog && !prog.correct ? `<p class="text-xs font-bold text-rose-600">Chưa đúng rồi, bé thử chọn lại nhé!</p>` : ''}
+    `;
+  }
+
+  if (q.type === 'input') {
+    const val = prog?.lastInput || '';
+    return `
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <input type="text" id="input-${q.id}" value="${escapeHtml(val)}" placeholder="Nhập câu trả lời của bé..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="button" data-action="check-input" data-qid="${q.id}"
+          class="tap-btn px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 shrink-0">
+          Kiểm tra
+        </button>
+        <button type="button" data-action="show-answer" data-qid="${q.id}"
+          class="tap-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm hover:bg-slate-100 shrink-0">
+          Xem đáp án
+        </button>
+      </div>
+      ${prog?.correct ? `<p class="text-xs font-bold text-emerald-700">✅ Chính xác! Đáp án: ${escapeHtml(q.displayAnswer)}</p>` : ''}
+      ${prog && !prog.correct && prog.showAns ? `<p class="text-xs font-bold text-indigo-700">💡 Đáp án gợi ý: ${escapeHtml(q.displayAnswer)}</p>` : ''}
+      ${prog && !prog.correct && !prog.showAns ? `<p class="text-xs font-bold text-rose-600">Chưa khớp, bé kiểm tra lại chính tả hoặc dấu câu nhé!</p>` : ''}
+    `;
+  }
+
+  if (q.type === 'match') {
+    if (!state.matchSelection[q.id]) {
+      // Deterministic shuffle of right items
+      const rights = q.pairs.map(p => p.right);
+      const shuffled = [...rights].sort((a, b) => a.localeCompare(b));
+      state.matchSelection[q.id] = { leftSel: null, matched: {}, shuffledRights: shuffled };
+    }
+    const ms = state.matchSelection[q.id];
+    const matchedRights = new Set(Object.values(ms.matched));
+    const palette = ['bg-indigo-100 border-indigo-400 text-indigo-900', 'bg-emerald-100 border-emerald-400 text-emerald-900', 'bg-amber-100 border-amber-400 text-amber-900', 'bg-pink-100 border-pink-400 text-pink-900'];
+    const leftKeys = q.pairs.map(p => p.left);
+
+    return `
+      <div class="text-xs text-slate-500 font-medium">Bấm chọn 1 ô bên trái rồi bấm ô nghĩa tương ứng bên phải để nối:</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="space-y-2">
+          ${q.pairs.map((p, idx) => {
+            const isMatched = Boolean(ms.matched[p.left]);
+            const isSel = ms.leftSel === p.left;
+            let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:border-indigo-400';
+            if (isMatched) cls = palette[idx % palette.length];
+            else if (isSel) cls = 'bg-indigo-600 border-indigo-600 text-white';
+            return `
+              <button type="button" data-action="match-left" data-qid="${q.id}" data-val="${escapeHtml(p.left)}"
+                class="tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border font-bold text-sm ${cls}">
+                ${escapeHtml(p.left)} ${isMatched ? '✓' : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="space-y-2">
+          ${ms.shuffledRights.map(r => {
+            const matchedLeft = Object.keys(ms.matched).find(k => ms.matched[k] === r);
+            const leftIdx = matchedLeft ? leftKeys.indexOf(matchedLeft) : -1;
+            let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:border-indigo-400';
+            if (matchedLeft) cls = palette[leftIdx % palette.length];
+            return `
+              <button type="button" data-action="match-right" data-qid="${q.id}" data-val="${escapeHtml(r)}"
+                class="tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border font-medium text-sm ${cls}">
+                ${escapeHtml(r)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (q.type === 'classify') {
+    if (!state.classifyState[q.id]) {
+      state.classifyState[q.id] = { selectedWord: null, placements: {}, checked: false };
+    }
+    const cs = state.classifyState[q.id];
+    const unplaced = q.wordBank.filter(w => !cs.placements[w]);
+
+    return `
+      <div class="space-y-3">
+        <div class="text-xs text-slate-500 font-medium">Kéo thả từ vào cột phù hợp bên dưới (hoặc bấm chọn từ rồi bấm vào cột):</div>
+        <div data-drop-qid="${q.id}" data-drop-col="__bank__"
+          class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 min-h-[52px] transition-colors">
+          ${unplaced.length === 0 ? '<span class="text-xs text-slate-400 font-semibold">Đã xếp hết các từ!</span>' :
+            unplaced.map(w => `
+              <button type="button" draggable="true" data-drag-qid="${q.id}" data-drag-word="${escapeHtml(w)}"
+                data-action="classify-pick" data-qid="${q.id}" data-word="${escapeHtml(w)}"
+                class="tap-btn cursor-grab active:cursor-grabbing touch-none select-none px-3 py-1.5 rounded-lg border text-sm font-bold ${cs.selectedWord === w ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 shadow-2xs'}">
+                ${escapeHtml(w)}
+              </button>
+            `).join('')
+          }
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-${q.columns.length} gap-3">
+          ${q.columns.map(col => {
+            const wordsInCol = q.wordBank.filter(w => cs.placements[w] === col.id);
+            return `
+              <div data-action="classify-drop" data-qid="${q.id}" data-col="${col.id}"
+                data-drop-qid="${q.id}" data-drop-col="${col.id}"
+                class="cursor-pointer rounded-xl border-2 border-dashed transition-colors ${cs.selectedWord ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-300 bg-slate-50/60'} p-3 min-h-[104px]">
+                <div class="text-xs font-extrabold text-slate-700 uppercase mb-2 pointer-events-none">${col.label}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${wordsInCol.map(w => {
+                    const isOk = cs.checked ? col.answer.includes(w) : null;
+                    let wCls = 'bg-white border-slate-300 text-slate-800';
+                    if (isOk === true) wCls = 'bg-emerald-100 border-emerald-400 text-emerald-900';
+                    if (isOk === false) wCls = 'bg-rose-100 border-rose-400 text-rose-900';
+                    return `
+                      <button type="button" draggable="true" data-drag-qid="${q.id}" data-drag-word="${escapeHtml(w)}"
+                        data-action="classify-remove" data-qid="${q.id}" data-word="${escapeHtml(w)}"
+                        class="cursor-grab active:cursor-grabbing touch-none select-none px-2.5 py-1 rounded-lg border text-xs font-bold ${wCls}" title="Kéo sang cột khác hoặc bấm × để bỏ ra">
+                        ${escapeHtml(w)} ×
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="classify-check" data-qid="${q.id}"
+            class="tap-btn px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700">
+            Kiểm tra phân loại
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (q.type === 'order') {
+    if (!state.orderState[q.id]) {
+      state.orderState[q.id] = { picked: [], checked: false };
+    }
+    const os = state.orderState[q.id];
+    const remaining = q.items.filter(it => !os.picked.includes(it));
+
+    return `
+      <div class="space-y-3">
+        <div class="text-xs text-slate-500 font-medium">Bấm chọn lần lượt từng thẻ để sắp xếp đúng thứ tự:</div>
+        <div class="p-3 bg-indigo-50/60 rounded-xl border border-indigo-200 min-h-[54px] flex ${q.joinWithSpace ? 'flex-wrap gap-1.5' : 'flex-col gap-2'}">
+          ${os.picked.length === 0 ? '<span class="text-xs text-slate-400 font-semibold">Thứ tự bé chọn sẽ hiện ở đây…</span>' :
+            os.picked.map((it, i) => `
+              <button type="button" data-action="order-remove" data-qid="${q.id}" data-idx="${i}"
+                class="tap-btn text-left px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-sm font-bold text-slate-900 shadow-2xs">
+                ${q.joinWithSpace ? '' : `<span class="text-indigo-600 mr-1">${i + 1}.</span>`}${escapeHtml(it)} ×
+              </button>
+            `).join('')
+          }
+        </div>
+        <div class="flex ${q.joinWithSpace ? 'flex-wrap gap-2' : 'flex-col gap-2'}">
+          ${remaining.map(it => `
+            <button type="button" data-action="order-pick" data-qid="${q.id}" data-val="${escapeHtml(it)}"
+              class="tap-btn text-left px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-800 hover:border-indigo-400">
+              ${escapeHtml(it)}
+            </button>
+          `).join('')}
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="order-check" data-qid="${q.id}"
+            class="tap-btn px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700">
+            Kiểm tra thứ tự
+          </button>
+          <button type="button" data-action="order-reset" data-qid="${q.id}"
+            class="tap-btn px-3 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50">
+            Xếp lại
+          </button>
+        </div>
+        ${os.checked && !prog?.correct ? `<p class="text-xs font-bold text-rose-600">Thứ tự chưa đúng, bé thử điều chỉnh lại nhé!</p>` : ''}
+      </div>
+    `;
+  }
+
+  if (q.type === 'writing') {
+    if (!state.writingDrafts[q.id]) {
+      state.writingDrafts[q.id] = {
+        text: q.starter || '',
+        checks: q.checklist.map(() => false),
+        showExample: false
+      };
+    }
+    const wd = state.writingDrafts[q.id];
+    return `
+      <div class="space-y-3 pt-1">
+        ${q.guidingQuestions ? `
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-600 uppercase mb-1">Câu hỏi gợi ý:</div>
+            <ul class="list-disc list-inside text-sm text-slate-700 space-y-0.5">
+              ${q.guidingQuestions.map(gq => `<li>${gq}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+        ${q.wordGroups ? `
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-500">Bấm vào từ gợi ý để chèn nhanh vào bài viết:</div>
+            ${q.wordGroups.map(wg => `
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-700 mr-1">${wg.label}:</span>
+                ${wg.words.map(w => `
+                  <button type="button" data-action="insert-word" data-qid="${q.id}" data-word="${escapeHtml(w)}"
+                    class="tap-btn px-2 py-0.5 rounded-md bg-pink-50 border border-pink-200 text-pink-800 text-xs font-bold hover:bg-pink-100">
+                    + ${escapeHtml(w)}
+                  </button>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${q.viTip ? `<div class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">💡 TIP: ${q.viTip}</div>` : ''}
+        <textarea id="write-${q.id}" rows="4" data-action="write-input" data-qid="${q.id}"
+          class="w-full p-3.5 rounded-xl border border-slate-300 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          placeholder="Viết đoạn văn của bé ở đây...">${escapeHtml(wd.text)}</textarea>
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+          <div class="text-xs font-extrabold text-emerald-900 uppercase">Check your writing:</div>
+          ${q.checklist.map((c, ci) => `
+            <label class="flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+              <input type="checkbox" data-action="toggle-check" data-qid="${q.id}" data-cidx="${ci}" ${wd.checks[ci] ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>${c}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="complete-writing" data-qid="${q.id}"
+            class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">
+            ⭐ Hoàn thành bài viết
+          </button>
+          <button type="button" data-action="toggle-example" data-qid="${q.id}"
+            class="tap-btn px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm hover:bg-slate-100">
+            ${wd.showExample ? 'Ẩn bài mẫu' : 'Xem bài mẫu (Example answer)'}
+          </button>
+        </div>
+        ${wd.showExample ? `
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-sm text-indigo-950">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold uppercase text-indigo-700">Example answer</span>
+              <button type="button" data-action="speak" data-text="${escapeHtml(q.exampleAnswer)}" class="text-xs font-bold text-indigo-700 hover:underline">🔊 Nghe mẫu</button>
+            </div>
+            <p>${escapeHtml(q.exampleAnswer)}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+// ============================================================================
+// 7. EVENT DELEGATION & INTERACTION HANDLERS
+// ============================================================================
+function findQuestion(qId) {
+  for (const s of SUBJECTS) {
+    for (const t of s.topics) {
+      const q = t.questions.find(item => item.id === qId);
+      if (q) return q;
+    }
+  }
+  return null;
+}
+
+document.getElementById('btn-home').addEventListener('click', () => {
+  state.view = 'home';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+document.getElementById('btn-sound').addEventListener('click', () => {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+  saveState();
+  showToast(state.soundEnabled ? 'Đã bật âm thanh & đọc tiếng Anh' : 'Đã tắt âm thanh');
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('reset-modal').classList.remove('hidden');
+});
+document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+  document.getElementById('reset-modal').classList.add('hidden');
+});
+document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+  state.progress = {};
+  state.matchSelection = {};
+  state.classifyState = {};
+  state.orderState = {};
+  state.writingDrafts = {}; state.history = {};
+  saveState();
+  document.getElementById('reset-modal').classList.add('hidden');
+  render();
+  showToast('Đã đặt lại tiến độ về 0!');
+});
+
+document.getElementById('app-root').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (action === 'report') { state.view='report'; render(); }
+  else if(action === 'mistakes') { state.view='mistakes'; render(); }
+  else if(action === 'exam-start') { startExam(); }
+  else if(action === 'exam-submit') { finishExam(); }
+  else if(action === 'review-topic') { state.view='subject';state.subjectId=btn.dataset.subject;state.topicIdx=Number(btn.dataset.idx);state.mode='practise';render();document.getElementById('qcard-'+btn.dataset.qid)?.scrollIntoView(); }
+  else if (action === 'open-subject') {
+    state.view = 'subject';
+    state.subjectId = btn.dataset.subject;
+    state.topicIdx = 0;
+    state.mode = 'learn';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (action === 'select-topic') {
+    state.topicIdx = Number(btn.dataset.idx);
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (action === 'set-mode') {
+    state.mode = btn.dataset.mode;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (action === 'speak') {
+    speakEnglish(btn.dataset.text);
+  } else if (action === 'mcq') {
+    const qId = btn.dataset.qid;
+    const choice = btn.dataset.choice;
+    const q = findQuestion(qId);
+    if (!q) return;
+    if (choice === q.answer) {
+      markCorrect(qId);
+    } else {
+      recordAttempt(qId,false);
+      state.progress[qId] = { correct: false, lastChoice: choice, attempts: (state.progress[qId]?.attempts || 0) + 1 };
+      saveState();
+      playTone(false);
+    }
+    render();
+  } else if (action === 'check-input') {
+    const qId = btn.dataset.qid;
+    const q = findQuestion(qId);
+    const inp = document.getElementById(`input-${qId}`);
+    if (!q || !inp) return;
+    const raw = inp.value;
+    const norm = normalizeText(raw, q.exactCase);
+    const ok = q.answers.some(a => normalizeText(a, q.exactCase) === norm);
+    if (ok) {
+      state.progress[qId] = { correct: true, lastInput: raw };
+      markCorrect(qId);
+    } else {
+      recordAttempt(qId,false);
+      state.progress[qId] = { correct: false, lastInput: raw, showAns: false };
+      saveState();
+      playTone(false);
+    }
+    render();
+  } else if (action === 'show-answer') {
+    const qId = btn.dataset.qid;
+    const inp = document.getElementById(`input-${qId}`);
+    state.progress[qId] = { ...(state.progress[qId] || {}), correct: false, lastInput: inp ? inp.value : '', showAns: true };
+    render();
+  } else if (action === 'match-left') {
+    const qId = btn.dataset.qid;
+    const val = btn.dataset.val;
+    const ms = state.matchSelection[qId];
+    if (ms && !ms.matched[val]) {
+      ms.leftSel = ms.leftSel === val ? null : val;
+      render();
+    }
+  } else if (action === 'match-right') {
+    const qId = btn.dataset.qid;
+    const val = btn.dataset.val;
+    const q = findQuestion(qId);
+    const ms = state.matchSelection[qId];
+    if (!q || !ms || !ms.leftSel) return;
+    const pair = q.pairs.find(p => p.left === ms.leftSel);
+    if (pair && pair.right === val) {
+      ms.matched[ms.leftSel] = val;
+      ms.leftSel = null;
+      if (Object.keys(ms.matched).length === q.pairs.length) {
+        markCorrect(qId);
+      } else {
+        playTone(true);
+      }
+      render();
+    } else {
+      playTone(false);
+      recordAttempt(qId,false);
+      showToast('Chưa khớp rồi, bé thử chọn cặp khác nhé!');
+    }
+  } else if (action === 'classify-pick') {
+    const qId = btn.dataset.qid;
+    const cs = state.classifyState[qId];
+    cs.selectedWord = cs.selectedWord === btn.dataset.word ? null : btn.dataset.word;
+    render();
+  } else if (action === 'classify-drop') {
+    const qId = btn.dataset.qid;
+    const cs = state.classifyState[qId];
+    if (cs.selectedWord) {
+      cs.placements[cs.selectedWord] = btn.dataset.col;
+      cs.selectedWord = null;
+      cs.checked = false;
+      render();
+    }
+  } else if (action === 'classify-remove') {
+    e.stopPropagation();
+    const qId = btn.dataset.qid;
+    const cs = state.classifyState[qId];
+    delete cs.placements[btn.dataset.word];
+    cs.checked = false;
+    render();
+  } else if (action === 'classify-check') {
+    const qId = btn.dataset.qid;
+    const q = findQuestion(qId);
+    const cs = state.classifyState[qId];
+    cs.checked = true;
+    const allPlaced = q.wordBank.every(w => Boolean(cs.placements[w]));
+    const allRight = allPlaced && q.columns.every(col => {
+      const placedInCol = q.wordBank.filter(w => cs.placements[w] === col.id);
+      return placedInCol.length === col.answer.length && col.answer.every(a => placedInCol.includes(a));
+    });
+    if (allRight) {
+      markCorrect(qId);
+    } else {
+      playTone(false);
+      if(allPlaced) recordAttempt(qId,false);
+      showToast(allPlaced ? 'Một số từ chưa đúng cột (màu đỏ), bé sửa lại nhé!' : 'Bé hãy xếp hết các từ vào cột trước khi kiểm tra nhé!');
+    }
+    render();
+  } else if (action === 'order-pick') {
+    const qId = btn.dataset.qid;
+    const os = state.orderState[qId];
+    os.picked.push(btn.dataset.val);
+    os.checked = false;
+    render();
+  } else if (action === 'order-remove') {
+    const qId = btn.dataset.qid;
+    const os = state.orderState[qId];
+    os.picked.splice(Number(btn.dataset.idx), 1);
+    os.checked = false;
+    render();
+  } else if (action === 'order-reset') {
+    const qId = btn.dataset.qid;
+    state.orderState[qId] = { picked: [], checked: false };
+    render();
+  } else if (action === 'order-check') {
+    const qId = btn.dataset.qid;
+    const q = findQuestion(qId);
+    const os = state.orderState[qId];
+    os.checked = true;
+    const ok = os.picked.length === q.correctOrder.length && q.correctOrder.every((v, i) => os.picked[i] === v);
+    if (ok) {
+      markCorrect(qId);
+    } else {
+      recordAttempt(qId,false); playTone(false);
+    }
+    render();
+  } else if (action === 'insert-word') {
+    const qId = btn.dataset.qid;
+    const wd = state.writingDrafts[qId];
+    const space = wd.text && !wd.text.endsWith(' ') ? ' ' : '';
+    wd.text += space + btn.dataset.word; saveState();
+    render();
+  } else if (action === 'toggle-example') {
+    const qId = btn.dataset.qid;
+    state.writingDrafts[qId].showExample = !state.writingDrafts[qId].showExample;
+    render();
+  } else if (action === 'complete-writing') {
+    const qId = btn.dataset.qid;
+    const wd = state.writingDrafts[qId];
+    if (wd.text.trim().length < 15) {
+      showToast('Bé hãy viết thêm vài câu trước khi bấm hoàn thành nhé!');
+      return;
+    }
+    markCorrect(qId);
+    render();
+  }
+});
+
+document.getElementById('app-root').addEventListener('input', (e) => {
+  if (e.target.dataset.action === 'write-input') {
+    const qId = e.target.dataset.qid;
+    if (state.writingDrafts[qId]) {
+      state.writingDrafts[qId].text = e.target.value; saveState();
+    }
+  }
+});
+
+document.getElementById('app-root').addEventListener('change', (e) => {
+  if (e.target.dataset.action === 'toggle-check') {
+    const qId = e.target.dataset.qid;
+    const idx = Number(e.target.dataset.cidx);
+    if (state.writingDrafts[qId]) {
+      state.writingDrafts[qId].checks[idx] = e.target.checked; saveState();
+    }
+  }
+});
+
+
+// Drag and Drop (Mouse HTML5 + Touch Pointer) for Classify
+let dragPayload = null; // { qId, word }
+
+function applyClassifyDrop(qId, word, colId) {
+  const cs = state.classifyState[qId];
+  if (!cs) return;
+  if (colId === '__bank__') {
+    delete cs.placements[word];
+  } else {
+    cs.placements[word] = colId;
+  }
+  cs.selectedWord = null;
+  cs.checked = false;
+  render();
+}
+
+const appRootEl = document.getElementById('app-root');
+
+appRootEl.addEventListener('dragstart', (e) => {
+  const item = e.target.closest('[data-drag-word]');
+  if (!item) return;
+  dragPayload = { qId: item.dataset.dragQid, word: item.dataset.dragWord };
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', item.dataset.dragWord);
+  }
+  item.classList.add('opacity-50');
+});
+
+appRootEl.addEventListener('dragend', (e) => {
+  const item = e.target.closest('[data-drag-word]');
+  if (item) item.classList.remove('opacity-50');
+  dragPayload = null;
+  document.querySelectorAll('[data-drop-col]').forEach(z => z.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'));
+});
+
+appRootEl.addEventListener('dragover', (e) => {
+  if (!dragPayload) return;
+  const zone = e.target.closest('[data-drop-col]');
+  if (!zone || zone.dataset.dropQid !== dragPayload.qId) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  zone.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+});
+
+appRootEl.addEventListener('dragleave', (e) => {
+  const zone = e.target.closest('[data-drop-col]');
+  if (!zone) return;
+  if (!zone.contains(e.relatedTarget)) {
+    zone.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+  }
+});
+
+appRootEl.addEventListener('drop', (e) => {
+  if (!dragPayload) return;
+  const zone = e.target.closest('[data-drop-col]');
+  if (!zone || zone.dataset.dropQid !== dragPayload.qId) return;
+  e.preventDefault();
+  const { qId, word } = dragPayload;
+  const colId = zone.dataset.dropCol;
+  dragPayload = null;
+  applyClassifyDrop(qId, word, colId);
+});
+
+// Touch drag support for tablets / phones
+let touchDrag = null;
+appRootEl.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  const item = e.target.closest('[data-drag-word]');
+  if (!item) return;
+  touchDrag = {
+    qId: item.dataset.dragQid,
+    word: item.dataset.dragWord,
+    startX: e.clientX,
+    startY: e.clientY,
+    active: false,
+    ghost: null
+  };
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!touchDrag) return;
+  const dx = e.clientX - touchDrag.startX;
+  const dy = e.clientY - touchDrag.startY;
+  if (!touchDrag.active && Math.hypot(dx, dy) > 8) {
+    touchDrag.active = true;
+    const ghost = document.createElement('div');
+    ghost.textContent = touchDrag.word;
+    ghost.className = 'fixed z-50 pointer-events-none px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-bold shadow-lg -translate-x-1/2 -translate-y-1/2';
+    document.body.appendChild(ghost);
+    touchDrag.ghost = ghost;
+  }
+  if (touchDrag.active && touchDrag.ghost) {
+    touchDrag.ghost.style.left = e.clientX + 'px';
+    touchDrag.ghost.style.top = e.clientY + 'px';
+    document.querySelectorAll('[data-drop-col]').forEach(z => z.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'));
+    const els = document.elementsFromPoint(e.clientX, e.clientY);
+    const zone = els.map(el => el.closest && el.closest('[data-drop-col]')).find(Boolean);
+    if (zone && zone.dataset.dropQid === touchDrag.qId) {
+      zone.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+    }
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!touchDrag) return;
+  const td = touchDrag;
+  touchDrag = null;
+  if (td.ghost) td.ghost.remove();
+  document.querySelectorAll('[data-drop-col]').forEach(z => z.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50'));
+  if (td.active) {
+    const els = document.elementsFromPoint(e.clientX, e.clientY);
+    const zone = els.map(el => el.closest && el.closest('[data-drop-col]')).find(Boolean);
+    if (zone && zone.dataset.dropQid === td.qId) {
+      applyClassifyDrop(td.qId, td.word, zone.dataset.dropCol);
+    }
+  }
+});
+
+
+const allQuestions = () => SUBJECTS.flatMap(s=>s.topics.flatMap((t,i)=>t.questions.map(q=>({q,s,t,i}))));
+function reportView(){
+ const rows=SUBJECTS.map(s=>{const qs=allQuestions().filter(x=>x.s===s).map(x=>x.q);const attempted=qs.filter(q=>state.history[q.id]);const first=attempted.filter(q=>state.history[q.id].first).length;return `<tr><td class="p-2">${s.title}</td><td>${qs.filter(q=>state.progress[q.id]?.correct).length}/${qs.length}</td><td>${attempted.length?Math.round(first/attempted.length*100)+'%':'—'}</td></tr>`}).join('');
+ const mistakes=allQuestions().filter(({q})=>state.history[q.id]?.wrong>0).map(({q,s,i})=>`<button class="block text-left border rounded-xl p-3 w-full" data-action="review-topic" data-subject="${s.id}" data-idx="${i}" data-qid="${q.id}">${escapeHtml(q.prompt)} · ${state.history[q.id].wrong} wrong</button>`).join('');
+ if(state.view==='mistakes')return `<div class="bg-white rounded-2xl p-5 space-y-4"><h2 class="text-xl font-bold">Review Mistakes</h2>${mistakes||'No recorded mistakes yet.'}</div>`;
+ return `<div class="bg-white rounded-2xl p-5 space-y-4"><h2 class="text-xl font-bold">Parent Report</h2><table class="w-full text-sm"><thead><tr><th>Subject</th><th>Completed</th><th>First attempt*</th></tr></thead>${rows}</table><p class="text-xs">*Recorded checks only; writing is completion, not graded. Matching errors count as incorrect attempts.</p></div>`;
+}
+let exam=[]; let examResult=null;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]];}return a;}
+function startExam(){exam=shuffle(allQuestions().filter(x=>x.q.type==='mcq'&&!x.t.readingParagraphs&&!x.q.numberLine&&!x.q.shape&&!x.q.visual)).slice(0,15).map(x=>({...x,options:shuffle(x.q.options||x.q.choices)}));examResult=null;state.view='exam';render();}
+function examView(){return `<div class="space-y-4"><h2 class="text-xl font-bold">Mock Exam · ${exam.length} questions</h2>${examResult===null?'':`<p class="font-bold">Score: ${examResult}/${exam.length}</p>`}${exam.map(({q,options},i)=>`<div class="bg-white rounded-xl p-4"><p class="font-bold">${i+1}. ${q.prompt}</p>${options.map((v,k)=>`<label class="block p-2"><input type="radio" name="exam-${i}" value="${k}" ${examResult!==null?'disabled':''}> ${escapeHtml(v.t)}</label>`).join('')}${examResult!==null?`<p>Answer: ${escapeHtml(options.find(v=>v.k===q.answer)?.t||q.answer)}</p>`:''}</div>`).join('')}${examResult===null?'<button data-action="exam-submit" class="bg-indigo-600 text-white p-3 rounded-xl">Submit exam</button>':''}</div>`;}
+function finishExam(){examResult=exam.filter(({q,options},i)=>{const el=document.querySelector(`input[name="exam-${i}"]:checked`);return el&&options[Number(el.value)].k===q.answer;}).length;render();}
+
+
+document.getElementById("app-root").addEventListener("click",()=>saveState());
+window.addEventListener("pagehide",saveState);
+// Init
+loadState();
+saveState();
+document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+render();
+
+</script>
+</body>
+</html>
